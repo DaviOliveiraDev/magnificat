@@ -1,6 +1,6 @@
 # Magnificat
 
-Catálogo de bordado, crochê e aquarela — Clara Maria, Maria Cecíliia e Laura.
+Catálogo de bordado, crochê e aquarela — Clara Maria, Maria Cecilia e Laura.
 Plano completo: [docs/PLANO.md](docs/PLANO.md).
 
 ## Stack

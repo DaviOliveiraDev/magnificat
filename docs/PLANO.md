@@ -2,7 +2,7 @@
 
 ## A proposta
 
-**Uma mesa de ateliê que se abre conforme você percorre a página.** A Magnificat, criada por Clara Maria, Maria Cecíliia e Laura, reúne bordado, crochê e pintura em aquarela. A pessoa começa diante de uma peça, aproxima-se dos pontos e da textura e chega a um catálogo organizado como um arquivo de obras.
+**Uma mesa de ateliê que se abre conforme você percorre a página.** A Magnificat, criada por Clara Maria, Maria Cecilia e Laura, reúne bordado, crochê e pintura em aquarela. A pessoa começa diante de uma peça, aproxima-se dos pontos e da textura e chega a um catálogo organizado como um arquivo de obras.
 
 O gesto que dá identidade à experiência é **um fio que acompanha a passagem da mesa para o catálogo**. Ele nasce perto do bastidor, acompanha um trecho da rolagem e termina numa etiqueta de coleção. Na tela inicial, a peça responde aos movimentos do ponteiro com uma inclinação curta. Mais abaixo, as fotos macro assumem o primeiro plano. A peça guia a experiência e a navegação continua disponível o tempo todo.
 
@@ -16,7 +16,7 @@ O gesto que dá identidade à experiência é **um fio que acompanha a passagem 
 | Da mesa ao acervo | Transição com o fio e uma foto macro real. O movimento ocupa um trecho curto da rolagem. |
 | Acervo | Uma coleção pequena, inicialmente 3 a 6 peças se houver fotos suficientes. Categorias Bordado, Crochê e Aquarela. Cada cartão abre a ficha da peça. |
 | Ficha | Foto frontal e detalhes reais, técnica, medidas, disponibilidade e autoria quando confirmadas. Botão de contato quando o canal estiver definido. Visualizador 3D opcional para a peça piloto. |
-| Sobre e contato | Apresentação de Clara Maria, Maria Cecíliia e Laura com história, fotos e canal que elas aprovarem. |
+| Sobre e contato | Apresentação de Clara Maria, Maria Cecilia e Laura com história, fotos e canal que elas aprovarem. |
 
 A primeira versão assume um catálogo com contato direto. Caso as três queiram compra imediata, o checkout e a gestão de estoque entram como uma decisão própria depois do protótipo. Confirmar também a grafia pública dos nomes, a autoria de cada peça e se haverá encomendas.
 
@@ -61,7 +61,7 @@ Arrumar primeiro as fotos em pastas por peça. Guardar os originais intactos e r
 | **1. Escolher a peça** | ½ dia | Fotos reais de uma peça por técnica, seleção da peça piloto e uma frase sobre o que a visitante deve sentir ou conseguir fazer. |
 | **2. Fechar a direção** | ½ a 1 dia | Claude explora dois tratamentos da mesa de ateliê. Nano Banana cria referências de papel e luz. O grupo aprova uma abertura em desktop e celular com as fotos reais como referência. |
 | **3. Fazer o experimento central** | 1 a 3 dias | Codex monta a home experimental. Blender produz o GLB da peça piloto. Comparar a mesma abertura com foto, 2,5D e 3D no celular e no desktop. Aprovar a solução que torna a peça mais legível e torna a entrada no acervo fácil de encontrar. |
-| **4. Construir o catálogo** | 2 a 4 dias | Codex implementa fichas, páginas, galeria e contato aprovado. Clara Maria, Maria Cecíliia e Laura conferem arte, conteúdo, créditos e disponibilidade. |
+| **4. Construir o catálogo** | 2 a 4 dias | Codex implementa fichas, páginas, galeria e contato aprovado. Clara Maria, Maria Cecilia e Laura conferem arte, conteúdo, créditos e disponibilidade. |
 | **5. Revisar e preparar entrega** | 1 a 2 dias | Conferir gestos, carregamento, teclado e versão com movimento reduzido em prévia. Registrar os resultados e fechar os ajustes. |
 
 Estimativas para uma primeira versão com poucos produtos. Refotografar e limpar malhas de crochê pode alongar a etapa 3. Espere pela avaliação da peça piloto antes de repetir o processo nas outras obras.
