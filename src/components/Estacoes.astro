@@ -1,0 +1,354 @@
+---
+/**
+ * As três estações do ateliê. Rolagem nativa; cada seção tem um palco fixo (sticky)
+ * e três planos que andam em velocidades diferentes: fundo (ambiente), centro (obra), frente (detalhe).
+ * O script grava o progresso da seção em --p (0 → 1, nos dois sentidos) e o CSS faz o resto.
+ * Com movimento reduzido, as seções viram uma sequência estática.
+ */
+import { pecas } from '../data/pecas';
+
+const porSlug = (s: string) => pecas.find((p) => p.slug === s)!;
+const virgem = porSlug('virgem-com-o-menino');
+const croche = porSlug('trama-de-croche');
+const aquarela = porSlug('estudo-da-marca');
+---
+<svg class="defs-filtros" width="0" height="0" aria-hidden="true" focusable="false">
+  <filter id="pigmento" x="-20%" y="-20%" width="140%" height="140%">
+    <feTurbulence type="fractalNoise" baseFrequency=".013" numOctaves="3" seed="3" result="r" />
+    <feDisplacementMap in="SourceGraphic" in2="r" scale="46" xChannelSelector="R" yChannelSelector="G" />
+  </filter>
+</svg>
+
+<!-- ── 1. BORDADO ─────────────────────────────────────────── -->
+<section id="bordado" class="estacao estacao--bordado" data-estacao aria-labelledby="bordado-titulo">
+  <div class="palco">
+    <div class="plano fundo" aria-hidden="true">
+      <div class="linho-perto"></div>
+      <div class="luz-lateral"></div>
+    </div>
+
+    <div class="plano centro">
+      <figure class="obra obra--bordado">
+        <img src={virgem.imagem!.src} alt={virgem.imagem!.alt} width={virgem.imagem!.largura} height={virgem.imagem!.altura} loading="lazy" decoding="async" />
+        <figcaption>Foto real · detalhe de <em>{virgem.nome}</em></figcaption>
+      </figure>
+    </div>
+
+    <div class="plano frente" aria-hidden="true">
+      <img class="lupa" src={virgem.detalhes![0].src} alt="" width="330" height="260" loading="lazy" decoding="async" />
+      <svg class="fio fio--bordado" viewBox="0 0 1000 600" preserveAspectRatio="none">
+        <path pathLength="1" d="M-20 520 C 160 470 240 300 420 330 S 700 520 820 380 S 960 120 1040 90" />
+      </svg>
+    </div>
+
+    <div class="cartao-estacao">
+      <p class="rotulo">Estação 1 de 3</p>
+      <h2 id="bordado-titulo">Bordado</h2>
+      <p>Linho cru preso no bastidor, ponto a ponto: auréolas em pontos longos, flores enroladas, caules em ponto haste.</p>
+      <p class="links-estacao">
+        <a href={`/pecas/${virgem.slug}/`}>Ver ficha</a>
+        <a href="/pecas/bastidor-magnificat/">Bastidor Magnificat</a>
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ── 2. CROCHÊ ──────────────────────────────────────────── -->
+<section id="croche" class="estacao estacao--croche" data-estacao aria-labelledby="croche-titulo">
+  <div class="palco">
+    <div class="plano fundo" aria-hidden="true">
+      <div class="madeira"></div>
+      <div class="luz-janela-mesa"></div>
+      <div class="papel-chega"></div>
+    </div>
+
+    <div class="plano centro">
+      <figure class="obra obra--croche">
+        <div class="trama-wrap">
+          <img class="sombra sombra--escura" src={croche.imagem!.src} alt="" aria-hidden="true" width="800" height="800" loading="lazy" decoding="async" />
+          <img class="sombra sombra--pigmento" src={croche.imagem!.src} alt="" aria-hidden="true" width="800" height="800" loading="lazy" decoding="async" />
+          <img class="trama" src={croche.imagem!.src} alt={croche.imagem!.alt} width="800" height="800" loading="lazy" decoding="async" />
+        </div>
+        <figcaption><span class="selo-provisorio">Provisório</span> Ilustração no lugar de uma peça do grupo</figcaption>
+      </figure>
+    </div>
+
+    <div class="plano frente" aria-hidden="true">
+      <svg class="fio fio--croche" viewBox="0 0 1000 600" preserveAspectRatio="none">
+        <path pathLength="1" d="M-20 60 C 140 120 220 40 340 140 S 520 300 600 300" />
+      </svg>
+      <svg class="agulha" viewBox="0 0 40 420">
+        <path d="M20 410 L20 40 C 20 22 30 18 30 30 C 30 38 24 40 22 36" fill="none" stroke="#9C7A55" stroke-width="7" stroke-linecap="round" />
+        <rect x="13" y="250" width="14" height="150" rx="6" fill="#7A5A3C" />
+      </svg>
+      <div class="novelo"></div>
+    </div>
+
+    <div class="cartao-estacao">
+      <p class="rotulo">Estação 2 de 3</p>
+      <h2 id="croche-titulo">Crochê</h2>
+      <p>O fio sai do bastidor e vira trama vazada. A luz da janela atravessa os pontos e desenha a renda na mesa.</p>
+      <p class="links-estacao"><a href={`/pecas/${croche.slug}/`}>Ver ficha</a></p>
+    </div>
+  </div>
+</section>
+
+<!-- ── 3. AQUARELA ────────────────────────────────────────── -->
+<section id="aquarela" class="estacao estacao--aquarela" data-estacao aria-labelledby="aquarela-titulo">
+  <div class="palco">
+    <div class="plano fundo" aria-hidden="true">
+      <div class="papel-aquarela"></div>
+      <div class="pigmentos">
+        <span class="mancha m1"></span><span class="mancha m2"></span><span class="mancha m3"></span><span class="mancha m4"></span>
+      </div>
+    </div>
+
+    <div class="plano centro">
+      <figure class="obra obra--aquarela">
+        <img src={aquarela.imagem!.src} alt={aquarela.imagem!.alt} width={aquarela.imagem!.largura} height={aquarela.imagem!.altura} loading="lazy" decoding="async" />
+        <figcaption><span class="selo-provisorio">Provisório</span> Digitalização real · estudo da marca em nanquim e aguada</figcaption>
+      </figure>
+    </div>
+
+    <div class="plano frente" aria-hidden="true">
+      <svg class="pincel" viewBox="0 0 60 460">
+        <rect x="24" y="150" width="12" height="300" rx="6" fill="#7C2F38" />
+        <rect x="21" y="110" width="18" height="50" rx="3" fill="#B9A27A" />
+        <path d="M30 0 C 44 40 44 90 40 112 L20 112 C 16 90 16 40 30 0 Z" fill="#3A2A20" />
+      </svg>
+      <span class="gota g1"></span><span class="gota g2"></span><span class="gota g3"></span>
+    </div>
+
+    <div class="cartao-estacao">
+      <p class="rotulo">Estação 3 de 3</p>
+      <h2 id="aquarela-titulo">Aquarela</h2>
+      <p>A sombra da trama se desfaz em água e pigmento. No papel claro, a tinta corre até onde a mão deixa.</p>
+      <p class="links-estacao"><a href={`/pecas/${aquarela.slug}/`}>Ver ficha</a> <a href="#acervo">Ir para o acervo</a></p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .defs-filtros { position: absolute; width: 0; height: 0; }
+
+  .estacao {
+    position: relative;
+    height: 260vh;
+    --amp: 1;
+    --p: .5;
+    --q: calc(var(--p) - .5);
+  }
+  .palco {
+    position: sticky;
+    top: 56px; /* altura da barra */
+    height: calc(100svh - 56px);
+    overflow: clip;
+    display: grid;
+    place-items: center;
+  }
+  .plano { position: absolute; inset: 0; will-change: transform; }
+  /* três velocidades */
+  .fundo  { transform: translate3d(0, calc(var(--q) * -50px * var(--amp)), 0); }
+  .centro { transform: translate3d(0, calc(var(--q) * -150px * var(--amp)), 0); display: grid; place-items: center; }
+  .frente { transform: translate3d(0, calc(var(--q) * -420px * var(--amp)), 0); pointer-events: none; }
+
+  .obra { margin: 0; position: relative; display: grid; justify-items: center; gap: .75rem; }
+  .obra figcaption { font-size: .8125rem; color: var(--tinta); background: color-mix(in srgb, var(--papel) 88%, transparent); padding: .3rem .6rem; border-radius: 2px; }
+
+  .cartao-estacao {
+    position: absolute;
+    left: 64px;
+    bottom: 10vh;
+    z-index: 5;
+    width: min(23rem, calc(100% - 40px));
+    padding: 1.25rem 1.4rem;
+    background: color-mix(in srgb, var(--papel) 94%, transparent);
+    box-shadow: 0 10px 30px rgb(48 40 32 / .14);
+    border-radius: 2px;
+  }
+  .cartao-estacao h2 { font-size: clamp(2.25rem, 4vw, 3.25rem); margin: .25rem 0 .5rem; }
+  .cartao-estacao p { margin: 0 0 .5rem; }
+  .links-estacao { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: .75rem !important; }
+  .links-estacao a { font-weight: 600; text-underline-offset: 4px; }
+
+  .fio { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .fio path { fill: none; stroke: var(--fio); stroke-width: 2.25; stroke-linecap: round; stroke-dasharray: 1; vector-effect: non-scaling-stroke; }
+
+  /* ── Bordado: a vista se aproxima do linho e um fio cruza o quadro ── */
+  .linho-perto {
+    position: absolute;
+    inset: -10%;
+    background: var(--tx-grao), var(--tx-linho-grosso), var(--tx-linho), linear-gradient(120deg, #EFE6D2, #E2D6BE);
+    background-size: 220px, auto, auto, auto;
+    transform: scale(calc(1 + var(--p) * .35));
+    transform-origin: 60% 45%;
+  }
+  .luz-lateral { position: absolute; inset: 0; background: linear-gradient(95deg, rgb(255 248 230 / .55), transparent 50%, rgb(60 40 20 / .18)); }
+  .obra--bordado img {
+    height: min(62vh, 520px);
+    width: auto;
+    box-shadow: 0 2px 3px rgb(48 40 32 / .25), 12px 18px 28px rgb(48 40 32 / .2);
+    transform: scale(calc(1 + var(--p) * .08));
+  }
+  .lupa {
+    position: absolute;
+    right: 9%;
+    top: 58%;
+    width: min(26vw, 300px);
+    height: auto;
+    aspect-ratio: 1;
+    object-fit: cover;
+    border-radius: 50%;
+    border: 6px solid #EDE4D0;
+    box-shadow: 0 16px 34px rgb(48 40 32 / .3);
+  }
+  .fio--bordado path { stroke-dashoffset: calc(1 - var(--p) * 1.15); }
+
+  /* ── Crochê: o fio leva à trama; sombras na mesa; no fim, a sombra vira pigmento ── */
+  .estacao--croche { --t: clamp(0, calc((var(--p) - .62) / .38), 1); }
+  .madeira {
+    position: absolute;
+    inset: 0;
+    background:
+      var(--tx-madeira),
+      linear-gradient(180deg, #8F6A48, #76553A);
+    background-size: 900px 300px, auto;
+  }
+  .luz-janela-mesa {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(calc(105deg + var(--p) * 20deg), rgb(255 246 224 / .55), transparent 55%);
+  }
+  .papel-chega {
+    position: absolute;
+    inset: 0;
+    background: var(--cor-papel-aquarela);
+    opacity: var(--t);
+  }
+  .papel-chega::after, .papel-aquarela::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--tx-papel-aquarela), var(--tx-grao);
+    background-size: 300px, 220px;
+    opacity: .35;
+  }
+  .trama-wrap { position: relative; width: min(64vh, 52vw, 560px); aspect-ratio: 1; }
+  .trama-wrap img { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .sombra--escura {
+    filter: brightness(0) blur(2.5px);
+    opacity: calc((1 - var(--t)) * .42);
+    transform: translate(calc(18px + var(--p) * 14px), calc(22px - var(--p) * 6px));
+  }
+  .sombra--pigmento {
+    /* o efeito de pigmento vai só na sombra (cenário); a trama segue nítida */
+    filter: url(#pigmento) blur(calc(3px + var(--t) * 9px)) sepia(1) saturate(2.4) hue-rotate(-12deg) brightness(.85);
+    opacity: calc(var(--t) * .75);
+    transform: translate(calc(32px + var(--t) * 20px), calc(16px + var(--t) * 18px)) scale(calc(1 + var(--t) * .12));
+  }
+  .trama { filter: drop-shadow(0 1px 1px rgb(60 40 20 / .35)); }
+  .fio--croche path { stroke-dashoffset: clamp(0, calc(1 - var(--p) * 2.6), 1); }
+  .agulha { position: absolute; left: 7%; top: 10%; height: 62vh; width: auto; transform: rotate(-24deg); filter: drop-shadow(10px 12px 6px rgb(40 24 12 / .35)); }
+  .novelo {
+    position: absolute;
+    right: 6%;
+    bottom: 8%;
+    width: min(18vw, 200px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background:
+      repeating-linear-gradient(35deg, rgb(255 255 255 / .18) 0 3px, transparent 3px 9px),
+      repeating-linear-gradient(-50deg, rgb(120 90 50 / .2) 0 2px, transparent 2px 8px),
+      radial-gradient(circle at 35% 30%, #F4ECDC, #CDBE9F);
+    box-shadow: 14px 18px 22px rgb(40 24 12 / .35);
+  }
+
+  /* ── Aquarela: pigmento no cenário, obra preservada ── */
+  .papel-aquarela {
+    position: absolute;
+    inset: 0;
+    background: var(--cor-papel-aquarela);
+  }
+  .pigmentos { position: absolute; inset: -10%; filter: url(#pigmento) blur(6px); }
+  .mancha { position: absolute; border-radius: 50%; mix-blend-mode: multiply; transform: scale(calc(.6 + var(--p) * .7)); transition: none; }
+  .m1 { left: 6%; top: 8%; width: 42vw; height: 42vw; background: radial-gradient(circle, rgb(212 155 44 / .7), rgb(212 155 44 / .25) 55%, transparent 70%); }
+  .m2 { right: 4%; top: 30%; width: 36vw; height: 36vw; background: radial-gradient(circle, rgb(94 102 181 / .55), rgb(94 102 181 / .18) 55%, transparent 70%); }
+  .m3 { left: 30%; bottom: 0; width: 30vw; height: 30vw; background: radial-gradient(circle, rgb(120 62 69 / .42), transparent 68%); }
+  .m4 { left: 60%; top: 2%; width: 20vw; height: 20vw; background: radial-gradient(circle, rgb(85 91 69 / .45), transparent 68%); }
+  .obra--aquarela img {
+    height: min(60vh, 500px);
+    width: auto;
+    padding: 14px;
+    background: #FBF8F1;
+    box-shadow: 0 2px 3px rgb(48 40 32 / .2), 10px 16px 26px rgb(48 40 32 / .18);
+  }
+  .pincel { position: absolute; right: 10%; top: 6%; height: 70vh; width: auto; transform: rotate(18deg); filter: drop-shadow(12px 14px 8px rgb(40 24 12 / .3)); }
+  .gota { position: absolute; border-radius: 50%; background: radial-gradient(circle at 35% 30%, rgb(255 255 255 / .9), rgb(94 102 181 / .35) 60%, rgb(94 102 181 / .55)); box-shadow: 2px 4px 6px rgb(40 30 60 / .25); }
+  .g1 { left: 14%; top: 22%; width: 22px; height: 22px; }
+  .g2 { left: 22%; top: 70%; width: 14px; height: 14px; }
+  .g3 { right: 26%; bottom: 14%; width: 30px; height: 30px; }
+
+  /* ── Celular: menos camadas pesadas ── */
+  @media (max-width: 767px) {
+    .estacao { height: 200vh; --amp: .5; }
+    .cartao-estacao { left: 20px; right: 20px; width: auto; bottom: 3vh; padding: 1rem 1.1rem; }
+    .cartao-estacao h2 { font-size: 2rem; }
+    .cartao-estacao p:not(.rotulo):not(.links-estacao) { font-size: .9375rem; }
+    .centro { align-items: start; padding-top: 9vh; }
+    .obra--bordado img { height: 44svh; }
+    .trama-wrap { width: 78vw; }
+    .obra--aquarela img { height: 42svh; padding: 8px; }
+    .lupa { width: 34vw; right: 4%; top: 6%; border-width: 4px; }
+    .agulha { height: 40vh; left: -2%; top: 4%; }
+    .novelo { display: none; }
+    .pincel { height: 44vh; right: -2%; top: 2%; }
+    .gota { display: none; }
+    /* sem filtros SVG animados no celular */
+    .pigmentos { filter: blur(10px); }
+    .sombra--pigmento { filter: blur(10px) sepia(1) saturate(2.4) hue-rotate(-12deg) brightness(.85); }
+  }
+
+  /* ── Movimento reduzido: sequência estática (preferência do sistema ou classe de teste) ── */
+  @media (prefers-reduced-motion: reduce) {
+    .estacao { height: auto; --p: .5; }
+    .palco { position: relative; top: 0; height: auto; min-height: calc(100svh - 56px); }
+    .plano { transform: none !important; }
+    .estacao--croche { --t: 0; }
+    .linho-perto, .mancha, .obra--bordado img { transform: none; }
+    .fio path { stroke-dashoffset: 0; }
+  }
+  :global(html.movimento-reduzido) .estacao { height: auto; --p: .5; }
+  :global(html.movimento-reduzido) .palco { position: relative; top: 0; height: auto; min-height: calc(100svh - 56px); }
+  :global(html.movimento-reduzido) .plano { transform: none !important; }
+  :global(html.movimento-reduzido) .estacao--croche { --t: 0; }
+  :global(html.movimento-reduzido) .linho-perto,
+  :global(html.movimento-reduzido) .mancha,
+  :global(html.movimento-reduzido) .obra--bordado img { transform: none; }
+  :global(html.movimento-reduzido) .fio path { stroke-dashoffset: 0; }
+</style>
+
+<script>
+  import { scroll } from 'motion';
+
+  const reduzido = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const cancelar: VoidFunction[] = [];
+  const estaReduzido = () => reduzido.matches || document.documentElement.classList.contains('movimento-reduzido');
+
+  function ligar() {
+    cancelar.splice(0).forEach((c) => c());
+    if (estaReduzido()) return;
+    document.querySelectorAll<HTMLElement>('[data-estacao]').forEach((el) => {
+      cancelar.push(
+        scroll((p: number) => el.style.setProperty('--p', p.toFixed(4)), {
+          target: el,
+          offset: ['start start', 'end end'],
+        }),
+      );
+    });
+  }
+  ligar();
+  reduzido.addEventListener('change', () => {
+    ligar();
+    if (reduzido.matches) document.querySelectorAll<HTMLElement>('[data-estacao]').forEach((el) => el.style.removeProperty('--p'));
+  });
+</script>

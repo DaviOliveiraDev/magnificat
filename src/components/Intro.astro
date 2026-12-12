@@ -1,0 +1,178 @@
+---
+/**
+ * Introdução com a logo: tinta aparecendo no papel.
+ * Só aparece na primeira entrada da sessão, sem link direto (#estação) e sem movimento reduzido.
+ * A decisão é tomada por um script inline no <head> (ver DecisaoIntro), antes da primeira pintura,
+ * que marca <html data-intro="mostrar" | "pular">. Sem JavaScript, a introdução nunca aparece.
+ */
+---
+<div class="intro" id="intro" aria-hidden="true">
+  <div class="intro-papel"></div>
+  <svg class="intro-logo" viewBox="0 0 715 850" role="presentation" focusable="false">
+    <defs>
+      <radialGradient id="intro-radial" cx="50%" cy="44%" r="62%">
+        <stop offset="0" stop-color="#fff" />
+        <stop offset="1" stop-color="#000" />
+      </radialGradient>
+      <filter id="intro-tinta" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency="0.028" numOctaves="3" seed="11" result="ruido" />
+        <feColorMatrix in="ruido" type="matrix" values="1 0 0 0 0  1 0 0 0 0  1 0 0 0 0  0 0 0 0 1" result="cinza" />
+        <feComposite in="SourceGraphic" in2="cinza" operator="arithmetic" k1="0" k2="1" k3="0.6" k4="-0.3" result="soma" />
+        <feComponentTransfer in="soma">
+          <feFuncR id="intro-r" type="linear" slope="6" intercept="-6" />
+          <feFuncG id="intro-g" type="linear" slope="6" intercept="-6" />
+          <feFuncB id="intro-b" type="linear" slope="6" intercept="-6" />
+        </feComponentTransfer>
+      </filter>
+      <mask id="intro-mascara" maskUnits="userSpaceOnUse" x="0" y="0" width="715" height="850">
+        <rect width="715" height="850" fill="url(#intro-radial)" filter="url(#intro-tinta)" />
+      </mask>
+    </defs>
+    <g mask="url(#intro-mascara)">
+      <image class="intro-imagem" href="/marca/logo-magnificat.png" width="715" height="850" />
+      <text class="intro-texto" x="357" y="470" text-anchor="middle">Magnificat</text>
+    </g>
+  </svg>
+  <p class="intro-frase">Feito à mão, para guardar.</p>
+  <button type="button" class="intro-pular" id="intro-pular">Pular introdução</button>
+</div>
+
+<style>
+  .intro { display: none; }
+  :global(html[data-intro='mostrar']) .intro {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: grid;
+    place-items: center;
+    align-content: center;
+    gap: 1rem;
+  }
+  :global(html[data-intro='mostrar']) body { overflow: hidden; }
+  .intro-papel {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(120% 90% at 50% 45%, transparent 55%, rgb(120 96 60 / .16)),
+      var(--papel);
+  }
+  /* relevo do papel, bem discreto */
+  .intro-papel::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--tx-grao), var(--tx-papel-aquarela);
+    background-size: 220px, 300px;
+    opacity: .3;
+  }
+  .intro-logo {
+    position: relative;
+    height: min(46vh, 360px);
+    width: auto;
+    overflow: visible;
+  }
+  .intro-texto {
+    display: none;
+    font-family: var(--fonte-titulo);
+    font-size: 120px;
+    fill: var(--tinta-marca);
+  }
+  .intro.sem-logo .intro-imagem { display: none; }
+  .intro.sem-logo .intro-texto { display: inline; }
+  .intro-frase {
+    position: relative;
+    margin: 0;
+    font-family: var(--fonte-titulo);
+    font-style: italic;
+    font-size: clamp(1.25rem, 2.4vw, 1.625rem);
+    color: var(--tinta);
+    opacity: 0;
+  }
+  .intro-pular {
+    position: absolute;
+    right: clamp(16px, 4vw, 48px);
+    bottom: clamp(16px, 4vh, 40px);
+    font: 600 .875rem var(--fonte-texto);
+    color: var(--vinho);
+    background: color-mix(in srgb, var(--papel) 80%, transparent);
+    border: 1px solid currentColor;
+    border-radius: 2px;
+    padding: .6rem 1rem;
+    min-height: 44px;
+    cursor: pointer;
+  }
+  .intro-pular:focus-visible { outline: 2px solid var(--vinho); outline-offset: 3px; }
+</style>
+
+<script>
+  import { animate } from 'motion';
+
+  const html = document.documentElement;
+  const TETO_MS = 2000; // teto: contado desde o início da navegação, não desde este script
+  const MINIMO_MS = 900; // tempo mínimo para a tinta aparecer, contado desde o início deste script
+
+  function revelarAtelie() {
+    html.dataset.revelado = '1';
+    window.dispatchEvent(new CustomEvent('magnificat:revelado'));
+  }
+
+  if (html.dataset.intro !== 'mostrar') {
+    revelarAtelie();
+  } else {
+    const intro = document.getElementById('intro')!;
+    const pular = document.getElementById('intro-pular') as HTMLButtonElement;
+    const funcs = ['intro-r', 'intro-g', 'intro-b'].map((id) => document.getElementById(id)!);
+    const frase = intro.querySelector<HTMLElement>('.intro-frase')!;
+    const inicio = performance.now();
+    let saiu = false;
+
+    // Se a logo não carregar, a tipografia provisória assume.
+    const teste = new Image();
+    teste.onerror = () => intro.classList.add('sem-logo');
+    teste.src = '/marca/logo-magnificat.png';
+
+    // Tinta: o intercepto do filtro sobe de -6 a +1 e a mancha se espalha do centro.
+    const duracaoTinta = Math.min(1.3, Math.max(MINIMO_MS, TETO_MS - inicio) / 1000);
+    const tinta = animate(0, 1, {
+      duration: duracaoTinta,
+      ease: [0.3, 0.1, 0.25, 1],
+      onUpdate: (v) => funcs.forEach((f) => f.setAttribute('intercept', String(-6 + v * 7))),
+    });
+    animate(frase, { opacity: [0, 1] }, { duration: 0.6, delay: 0.7 });
+
+    // Prontidão real da abertura: foto decodificada + primeiro quadro 3D (ou desistência do 3D).
+    const foto = document.querySelector<HTMLImageElement>('.peca-imagem');
+    const fotoPronta = foto ? foto.decode().catch(() => undefined) : Promise.resolve();
+    const tresDPronto = new Promise<void>((resolve) => {
+      if (html.dataset.peca3d && html.dataset.peca3d !== 'carregando') return resolve();
+      window.addEventListener('magnificat:3d', () => resolve(), { once: true });
+    });
+    const esperar = (ms: number) => new Promise<void>((r) => setTimeout(r, Math.max(0, ms)));
+
+    async function sair(rapido = false) {
+      if (saiu) return;
+      saiu = true;
+      tinta.complete();
+      html.dataset.intro = 'saindo';
+      revelarAtelie();
+      const d = rapido ? 0.25 : 0.8;
+      await Promise.all([
+        animate(intro.querySelector('.intro-logo')!, { opacity: [1, 0], scale: [1, 1.04], filter: ['blur(0px)', 'blur(6px)'] }, { duration: d * 0.8 }).finished,
+        animate(frase, { opacity: 0 }, { duration: d * 0.5 }).finished,
+        animate(intro, { opacity: [1, 0] }, { duration: d, delay: rapido ? 0 : 0.15 }).finished,
+      ]);
+      html.dataset.intro = 'pular';
+      intro.remove();
+      console.info('[magnificat] introdução', { saiuEmMs: Math.round(performance.now() - inicio), rapido, peca3d: html.dataset.peca3d });
+    }
+
+    pular.addEventListener('click', () => sair(true));
+    window.addEventListener('keydown', (e) => { if (e.key === 'Escape') sair(true); }, { once: true });
+
+    // Sai quando a abertura está pronta (foto + 3D) ou quando o teto de 2 s chega, o que vier antes,
+    // respeitando o tempo mínimo da tinta. Só usa timers: não depende de quadros de animação.
+    Promise.race([Promise.all([fotoPronta, tresDPronto]), esperar(TETO_MS - performance.now())])
+      .then(() => esperar(inicio + MINIMO_MS - performance.now()))
+      .then(() => sair(false));
+  }
+</script>

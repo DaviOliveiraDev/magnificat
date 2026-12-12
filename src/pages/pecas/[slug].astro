@@ -1,0 +1,99 @@
+---
+import Base from '../../layouts/Base.astro';
+import Barra from '../../components/Barra.astro';
+import Rodape from '../../components/Rodape.astro';
+import { pecasPublicadas, rotuloSituacao, type Peca } from '../../data/pecas';
+
+export function getStaticPaths() {
+  return pecasPublicadas.map((peca) => ({ params: { slug: peca.slug }, props: { peca } }));
+}
+
+const { peca } = Astro.props as { peca: Peca };
+const tecnicas = { bordado: 'Bordado', croche: 'Crochê', aquarela: 'Aquarela' } as const;
+const numero = `Nº ${String(peca.numero).padStart(3, '0')}`;
+const imagens = [peca.imagem!, ...(peca.detalhes ?? [])];
+const prov = (b?: boolean) => b;
+---
+<Base title={`${peca.nome} · Magnificat`} description={peca.descricao}>
+  <Barra base="/" />
+  <main class="ficha">
+    <nav class="trilha" aria-label="Trilha">
+      <a href="/#acervo">Acervo</a> <span aria-hidden="true">/</span> <a href={`/#${peca.tecnica}`}>{tecnicas[peca.tecnica]}</a>
+    </nav>
+
+    <div class="ficha-grade">
+      <div class="galeria">
+        {imagens.map((im, i) => (
+          <figure class:list={['foto', { principal: i === 0 }]}>
+            <div class="foto-img">
+              <img src={im.src} alt={im.alt} width={im.largura} height={im.altura} loading={i === 0 ? 'eager' : 'lazy'} decoding="async" />
+              {prov(im.provisoria) && <span class="selo-provisorio">Provisório</span>}
+            </div>
+            <figcaption>{im.origem}</figcaption>
+          </figure>
+        ))}
+      </div>
+
+      <div class="dados">
+        <p class="rotulo">{numero} · {tecnicas[peca.tecnica]}</p>
+        <h1>{peca.nome}</h1>
+        {peca.provisoria && <p class="aviso"><span class="selo-provisorio">Provisório</span> Esta ficha é um marcador de lugar, sem obra real por trás.</p>}
+        {peca.descricao && <p class="descricao">{peca.descricao}</p>}
+        <dl>
+          <dt>Situação</dt><dd>{rotuloSituacao[peca.situacao]}</dd>
+          <dt>Autoria</dt><dd>{peca.autoria.length ? peca.autoria.join(', ') : <span class="pendente">A confirmar</span>}</dd>
+          {peca.medidas?.diametroCm && (
+            <>
+              <dt>Medidas</dt>
+              <dd>Ø {peca.medidas.diametroCm} cm {peca.medidas.provisorio && <span class="selo-provisorio">Provisório</span>}</dd>
+            </>
+          )}
+          {peca.pontos && (
+            <>
+              <dt>Pontos</dt>
+              <dd>
+                <ul>{peca.pontos.lista.map((p) => <li>{p}</li>)}</ul>
+                {peca.pontos.provisorio && <span class="selo-provisorio">Provisório</span>}
+              </dd>
+            </>
+          )}
+          <dt>Contato</dt><dd class="pendente">Canal a definir</dd>
+        </dl>
+        <p class="acoes">
+          {peca.modelo3d && <a href="/#atelie">Ver em 3D na mesa do ateliê</a>}
+          <a href={`/#${peca.tecnica}`}>Voltar à estação de {tecnicas[peca.tecnica].toLowerCase()}</a>
+          <a href="/#acervo">Voltar ao acervo</a>
+        </p>
+      </div>
+    </div>
+  </main>
+  <Rodape />
+</Base>
+
+<style>
+  .ficha { max-width: 1240px; margin: 0 auto; padding: 1.5rem clamp(20px, 4.4vw, 64px) 4rem; }
+  .trilha { font-size: .875rem; color: var(--oliva); margin-bottom: 2rem; }
+  .ficha-grade { display: grid; grid-template-columns: 7fr 5fr; gap: clamp(2rem, 4vw, 4rem); align-items: start; }
+  .galeria { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .foto { margin: 0; }
+  .foto.principal { grid-column: 1 / -1; }
+  .foto-img { position: relative; background: var(--linho); padding: clamp(.75rem, 2vw, 1.5rem); }
+  .foto-img img { width: 100%; height: auto; max-height: 70vh; object-fit: contain; }
+  .foto-img .selo-provisorio { position: absolute; left: .6rem; top: .6rem; }
+  figcaption { font-size: .8125rem; color: var(--oliva); margin-top: .4rem; }
+  .dados { position: sticky; top: 80px; }
+  h1 { font-style: italic; font-size: clamp(2.25rem, 4vw, 3.25rem); margin: .35rem 0 1rem; }
+  .descricao { font-size: 1.0625rem; }
+  .aviso { font-size: .9375rem; }
+  dl { display: grid; grid-template-columns: max-content 1fr; gap: .6rem 1.25rem; margin: 1.5rem 0; padding-top: 1rem; border-top: 1px solid color-mix(in srgb, var(--tinta) 20%, transparent); }
+  dt { font-weight: 600; font-size: .875rem; }
+  dd { margin: 0; font-size: .9375rem; }
+  dd ul { margin: 0 0 .35rem; padding-left: 1.1rem; }
+  .pendente { color: var(--oliva); font-style: italic; }
+  .acoes { display: grid; gap: .6rem; justify-items: start; }
+  .acoes a { font-weight: 600; text-underline-offset: 4px; }
+  @media (max-width: 860px) {
+    .ficha-grade { grid-template-columns: 1fr; }
+    .dados { position: static; }
+  }
+</style>

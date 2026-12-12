@@ -1,0 +1,65 @@
+---
+import { pecasPublicadas, rotuloSituacao, type Tecnica } from '../data/pecas';
+
+const tecnicas: { id: Tecnica; nome: string; texto: string }[] = [
+  { id: 'bordado', nome: 'Bordado', texto: 'Bastidores com ícones, flores e caligrafia, em linho cru.' },
+  { id: 'croche', nome: 'Crochê', texto: 'Tramas vazadas, toalhinhas e rendas.' },
+  { id: 'aquarela', nome: 'Aquarela', texto: 'Papel, água e pigmento; nanquim para o traço.' },
+];
+const numero = (n: number) => `Nº ${String(n).padStart(3, '0')}`;
+---
+<section id="acervo" class="acervo" aria-labelledby="acervo-titulo">
+  <header class="acervo-cabeca">
+    <p class="rotulo">Acervo</p>
+    <h2 id="acervo-titulo">O que pode ser feito</h2>
+    <p>Peças demonstrativas do ateliê, por técnica. Itens marcados como <span class="selo-provisorio">Provisório</span> serão trocados por fotos e dados do grupo.</p>
+  </header>
+
+  <div class="colunas">
+    {tecnicas.map((t) => {
+      const lista = pecasPublicadas.filter((p) => p.tecnica === t.id);
+      return (
+        <article class="coluna" aria-labelledby={`acervo-${t.id}`}>
+          <h3 id={`acervo-${t.id}`}><a href={`#${t.id}`}>{t.nome}</a></h3>
+          <p class="coluna-texto">{t.texto}</p>
+          <ul>
+            {lista.map((p) => (
+              <li class="item">
+                <a class="item-link" href={`/pecas/${p.slug}/`}>
+                  <span class="item-img">
+                    <img src={p.imagem!.src} alt="" width={p.imagem!.largura} height={p.imagem!.altura} loading="lazy" decoding="async" />
+                    {(p.imagem!.provisoria || p.provisoria) && <span class="selo-provisorio">Provisório</span>}
+                  </span>
+                  <span class="rotulo">{numero(p.numero)}</span>
+                  <span class="item-nome">{p.nome}</span>
+                  <span class="item-meta">{rotuloSituacao[p.situacao]}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </article>
+      );
+    })}
+  </div>
+</section>
+
+<style>
+  .acervo { padding: clamp(4rem, 10vh, 7rem) clamp(20px, 4.4vw, 64px) 5rem; max-width: 1320px; margin: 0 auto; }
+  .acervo-cabeca { max-width: 40rem; margin-bottom: 3rem; }
+  .acervo-cabeca h2 { font-size: clamp(2.5rem, 5vw, 4rem); margin: .4rem 0 .8rem; }
+  .colunas { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(1.5rem, 3vw, 3rem); }
+  .coluna { border-top: 1px solid color-mix(in srgb, var(--tinta) 30%, transparent); padding-top: 1.25rem; }
+  .coluna h3 { font-size: 2rem; margin: 0 0 .25rem; }
+  .coluna h3 a { color: inherit; text-decoration: none; }
+  .coluna h3 a:hover { color: var(--vinho); }
+  .coluna-texto { color: var(--oliva); margin: 0 0 1.5rem; font-size: .9375rem; }
+  ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.75rem; }
+  .item-link { display: grid; gap: .2rem; text-decoration: none; color: var(--tinta); }
+  .item-img { position: relative; display: block; background: var(--linho); padding: 1rem; margin-bottom: .6rem; }
+  .item-img img { width: 100%; height: 240px; object-fit: contain; }
+  .item-img .selo-provisorio { position: absolute; left: .6rem; top: .6rem; }
+  .item-nome { font-family: var(--fonte-titulo); font-style: italic; font-size: 1.375rem; }
+  .item-link:hover .item-nome, .item-link:focus-visible .item-nome { color: var(--vinho); text-decoration: underline; text-underline-offset: 4px; }
+  .item-meta { font-size: .875rem; color: var(--oliva); }
+  @media (max-width: 900px) { .colunas { grid-template-columns: 1fr; } .item-img img { height: 220px; } }
+</style>

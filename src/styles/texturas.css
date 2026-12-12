@@ -1,0 +1,21 @@
+/* Texturas procedurais (SVG feTurbulence em data URI): sem imagens extras para baixar. */
+:root {
+  /* grão fino de papel */
+  --tx-grao: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .19 0 0 0 0 .16 0 0 0 0 .12 0 0 0 .9 -.32'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  /* relevo de papel de aquarela (grão grosso) */
+  --tx-papel-aquarela: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.045' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .3 0 0 0 0 .22 0 0 0 .55 -.25'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  /* fibras de madeira (ruído esticado na horizontal) */
+  --tx-madeira: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.0035 .11' numOctaves='4' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .24 0 0 0 0 .14 0 0 0 0 .07 0 0 0 1.25 -.42'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  /* trama de linho cru */
+  --tx-linho:
+    repeating-linear-gradient(0deg, rgb(120 100 70 / .07) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, rgb(120 100 70 / .06) 0 1px, transparent 1px 3.4px);
+  --tx-linho-grosso:
+    repeating-linear-gradient(0deg, rgb(110 92 64 / .07) 0 2px, transparent 2px 7px, rgb(110 92 64 / .05) 7px 9px, transparent 9px 13px),
+    repeating-linear-gradient(90deg, rgb(110 92 64 / .06) 0 2px, transparent 2px 8px, rgb(110 92 64 / .045) 8px 11px, transparent 11px 14px);
+
+  --cor-madeira: #8A6544;
+  --cor-madeira-escura: #6B4B31;
+  --cor-parede: #ECE2CF;
+  --cor-papel-aquarela: #F6F1E6;
+}

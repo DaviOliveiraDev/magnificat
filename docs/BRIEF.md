@@ -4,9 +4,10 @@ Versão 2 · decisões do grupo incorporadas · para aprovação de Clara Maria,
 
 > Os itens marcados com **[confirmar]** dependem de resposta do grupo antes da publicação. Eles estão reunidos na seção 10.
 
-## Decisões do grupo (v2)
+## Decisões do grupo (v2 e v3)
 
-- **Peça piloto:** o bastidor da Virgem com o Menino, foto `bastidor-virgem-com-menino/01`. É a peça da abertura, da macro e do 3D.
+- **Peça de abertura (v3):** o **bastidor Magnificat em 3D**, uma peça demonstrativa com a composição da Virgem com o Menino e "Magnificat" no lugar dos nomes. Ela abre o site, recebe a inclinação e o modo 3D e é a primeira do acervo. O bastidor da foto 01 continua como referência da composição.
+- **Proposta do site nesta fase:** mostrar **o que pode ser feito**, sem catálogo de produtos reais à venda. As peças funcionam como demonstração fiel do trabalho do ateliê.
 - **Autoria:** as duas peças são de **Clara Maria**.
 - **Nomes dos casais:** saem do site. As imagens derivadas retiram a caligrafia com retoque de tecido. Os originais ficam intactos em `fotos/originais`. A data bordada pode ficar como está.
 - **Situação:** as duas peças **já foram entregues**. No acervo aparecem como `Peça entregue · referência`.
@@ -14,6 +15,7 @@ Versão 2 · decisões do grupo incorporadas · para aprovação de Clara Maria,
 - **Contato:** canal definido depois. Até lá, o botão de contato não aparece.
 - **Ícone dourado** (fundo da foto 03): pode entrar no acervo. Fotos a caminho.
 - **Grafia:** Maria Cecilia.
+- **Modelo 3D:** `public/modelos/bastidor-magnificat.glb`, otimizado de 83 MB para 2,2 MB (118 mil triângulos, Meshopt e texturas WebP de 2048 px). O original fica em `blender/`, fora do Git. O grupo aprovou o modelo como peça demonstrativa fiel ao trabalho.
 
 ---
 
@@ -195,7 +197,7 @@ A peça é **recortada pelo contorno do aro**, que é um círculo e permite um r
 ## 6. Abertura com imagem, estado com 3D e indicação de interação
 
 **Estado inicial (imagem)**
-- A imagem é o recorte circular da frente refotografada, em AVIF ou WebP com canal alfa, servido a 800 px no celular (no máximo 300 KB) e a 1200 px no desktop.
+- A imagem é um render da vista frontal do modelo 3D da peça de abertura, recortado pelo aro (v3). Antes valia o recorte da frente refotografada, em AVIF ou WebP com canal alfa, servido a 800 px no celular (no máximo 300 KB) e a 1200 px no desktop.
 - O espaço da imagem é reservado com `width`/`height` e `aspect-ratio: 1`, para que o layout não pule.
 - A sombra é feita em CSS, para poder ser reaproveitada pelo 3D.
 - O primeiro carregamento é este e nada mais: **o 3D não entra no caminho crítico.**

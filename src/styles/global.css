@@ -1,4 +1,5 @@
 @import './tokens.css';
+@import './texturas.css';
 
 *, *::before, *::after { box-sizing: border-box; }
 html { background: var(--papel); color: var(--tinta); }
@@ -12,10 +13,41 @@ h1, h2, h3 { font-family: var(--fonte-titulo); font-weight: 500; line-height: 1.
 a { color: var(--vinho); }
 img { max-width: 100%; height: auto; display: block; }
 
+html.movimento-reduzido *, html.movimento-reduzido *::before, html.movimento-reduzido *::after {
+  animation-duration: 0.01ms !important;
+  transition-duration: 0.01ms !important;
+}
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* ── Utilidades do protótipo ── */
+.rotulo {
+  margin: 0;
+  font-size: .75rem;
+  font-weight: 600;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--oliva);
+}
+/* selo que identifica material provisório na prévia */
+.selo-provisorio {
+  display: inline-block;
+  font: 600 .6875rem/1 var(--fonte-texto);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: #FBF6EA;
+  background: var(--vinho);
+  padding: .35rem .5rem;
+  border-radius: 2px;
+  vertical-align: middle;
+}
+:focus-visible { outline: 2px solid var(--vinho); outline-offset: 3px; }
+section[id] { scroll-margin-top: 56px; }
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.movimento-reduzido) { scroll-behavior: smooth; }
 }

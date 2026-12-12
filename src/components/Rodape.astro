@@ -1,0 +1,27 @@
+---
+// Rodapé da prévia: deixa claro o que ainda é provisório.
+---
+<footer class="rodape">
+  <img src="/marca/monograma-96.png" alt="" width="90" height="96" />
+  <p class="rodape-nome">Magnificat · Clara Maria, Maria Cecilia e Laura</p>
+  <details class="previa">
+    <summary><span class="selo-provisorio">Prévia</span> Material provisório nesta versão</summary>
+    <ul>
+      <li>Abertura: imagem de reserva é um render do modelo 3D; falta a foto real da peça demonstrativa.</li>
+      <li>Crochê: ilustração gerada no lugar de uma peça do grupo.</li>
+      <li>Aquarela: digitalização da logo desenhada à mão, no lugar de uma aquarela do acervo.</li>
+      <li>Medidas, pontos e títulos das peças: provisórios.</li>
+      <li>Logo: versão extraída de foto; falta o vetor final.</li>
+      <li>Canal de contato: a definir.</li>
+    </ul>
+  </details>
+</footer>
+
+<style>
+  .rodape { padding: 3rem clamp(20px, 4.4vw, 64px) 4rem; border-top: 1px solid color-mix(in srgb, var(--tinta) 15%, transparent); display: grid; justify-items: center; gap: .75rem; text-align: center; }
+  .rodape img { height: 48px; width: auto; }
+  .rodape-nome { margin: 0; font-family: var(--fonte-titulo); font-size: 1.25rem; }
+  .previa { max-width: 36rem; font-size: .875rem; color: var(--oliva); text-align: left; }
+  .previa summary { cursor: pointer; text-align: center; }
+  .previa ul { margin: .75rem 0 0; padding-left: 1.2rem; }
+</style>

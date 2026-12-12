@@ -1,0 +1,80 @@
+---
+interface Props { base?: string }
+// Na home os links são âncoras; nas fichas, apontam para a home.
+const { base = '' } = Astro.props;
+const links = [
+  { href: `${base}#bordado`, id: 'bordado', texto: 'Bordado' },
+  { href: `${base}#croche`, id: 'croche', texto: 'Crochê' },
+  { href: `${base}#aquarela`, id: 'aquarela', texto: 'Aquarela' },
+  { href: `${base}#acervo`, id: 'acervo', texto: 'Acervo' },
+];
+---
+<header class="barra">
+  <a class="barra-marca" href={base ? '/' : '#atelie'} aria-label="Magnificat, início">
+    <img src="/marca/monograma-96.png" alt="" width="90" height="96" />
+    <span>Magnificat</span>
+  </a>
+  <nav aria-label="Estações do ateliê">
+    <ul>
+      {links.map((l) => <li><a href={l.href} data-alvo={l.id}>{l.texto}</a></li>)}
+    </ul>
+  </nav>
+</header>
+
+<style>
+  .barra {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0 clamp(16px, 4.4vw, 64px);
+    background: color-mix(in srgb, var(--papel) 90%, transparent);
+    backdrop-filter: blur(6px);
+    border-bottom: 1px solid color-mix(in srgb, var(--tinta) 10%, transparent);
+  }
+  .barra-marca { display: flex; align-items: center; gap: .5rem; text-decoration: none; color: var(--tinta-marca); flex-shrink: 0; }
+  .barra-marca img { height: 32px; width: auto; }
+  .barra-marca span { font-family: var(--fonte-titulo); font-size: 1.3rem; }
+  ul { list-style: none; display: flex; gap: clamp(.75rem, 2vw, 1.75rem); margin: 0; padding: 0; }
+  nav a {
+    font-weight: 600;
+    font-size: .875rem;
+    color: var(--tinta);
+    text-decoration: none;
+    padding: .9rem 0;
+    border-bottom: 2px solid transparent;
+  }
+  nav a:hover, nav a[aria-current='true'] { color: var(--vinho); border-bottom-color: currentColor; }
+  @media (max-width: 520px) {
+    .barra-marca span { display: none; }
+    nav a { font-size: .8125rem; }
+    ul { gap: .9rem; }
+  }
+</style>
+
+<script>
+  // Marca a estação visível na barra.
+  const links = new Map<string, HTMLAnchorElement>();
+  document.querySelectorAll<HTMLAnchorElement>('.barra nav a[data-alvo]').forEach((a) => links.set(a.dataset.alvo!, a));
+  const secoes = [...links.keys()].map((id) => document.getElementById(id)).filter(Boolean) as HTMLElement[];
+  if (secoes.length) {
+    const obs = new IntersectionObserver(
+      (entradas) => {
+        entradas.forEach((e) => {
+          if (!e.isIntersecting) return;
+          links.forEach((a) => a.removeAttribute('aria-current'));
+          links.get(e.target.id)?.setAttribute('aria-current', 'true');
+        });
+      },
+      { rootMargin: '-45% 0px -50% 0px' },
+    );
+    secoes.forEach((s) => obs.observe(s));
+    // a abertura não tem link: ao voltar para ela, nenhuma estação fica marcada
+    const atelie = document.getElementById('atelie');
+    if (atelie) obs.observe(atelie);
+  }
+</script>

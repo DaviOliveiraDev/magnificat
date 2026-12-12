@@ -16,6 +16,7 @@ const { title = 'Magnificat', description = 'Bordado, crochê e aquarela feitos 
     <meta name="description" content={description} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>{title}</title>
+    <slot name="head" />
   </head>
   <body>
     <slot />

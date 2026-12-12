@@ -1,0 +1,56 @@
+---
+// Página de teste da peça de abertura em 3D. Só existe no servidor de desenvolvimento:
+// a foto de referência ainda tem os nomes do casal e não pode ir para o build.
+import Base from '../layouts/Base.astro';
+import VisualizadorPeca from '../components/ilhas/VisualizadorPeca';
+
+const dev = import.meta.env.DEV;
+// Servida pelo Vite via /@fs só no desenvolvimento; não entra no build.
+const referencia = dev
+  ? '/@fs/' + encodeURI(`${process.cwd().replaceAll('\\', '/')}/fotos/originais/bordado/bastidor-virgem-com-menino/01-frente-cavalete-mesa-madeira.jpg`)
+  : undefined;
+---
+<Base title="Teste 3D · Magnificat">
+  <meta name="robots" content="noindex" slot="head" />
+  {dev ? (
+    <main class="teste">
+      <header>
+        <p class="rotulo">Teste interno · etapa 3</p>
+        <h1>Peça de abertura em 3D</h1>
+        <p>Modelo otimizado em <code>public/modelos/bastidor-magnificat.glb</code>. Peça demonstrativa “Bastidor Magnificat”. A foto ao lado é o bastidor de referência da composição.</p>
+      </header>
+      <div class="comparacao">
+        <figure>
+          <div class="folha">
+            <VisualizadorPeca client:only="react" src="/modelos/bastidor-magnificat.glb" rotulo="Bastidor Magnificat" botaoVirar capturavel />
+          </div>
+          <figcaption>3D · versão “Magnificat”</figcaption>
+        </figure>
+        <figure>
+          <div class="folha">
+            {referencia && <img src={referencia} alt="Foto de referência do bastidor" width="1200" height="1600" />}
+          </div>
+          <figcaption>Referência da composição · foto 01</figcaption>
+        </figure>
+      </div>
+    </main>
+  ) : (
+    <main class="teste"><p>Página disponível apenas em desenvolvimento.</p></main>
+  )}
+</Base>
+
+<style>
+  .teste { max-width: 1200px; margin: 0 auto; padding: var(--espaco-3); }
+  .rotulo { font-size: .75rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--oliva); margin: 0; }
+  h1 { font-size: 2.5rem; margin: .25rem 0 .5rem; }
+  .comparacao { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: var(--espaco-3); margin-top: var(--espaco-3); }
+  figure { margin: 0; }
+  .folha { background: var(--linho, #E6DCC8); padding: var(--espaco-2); border-radius: 2px; }
+  .folha :global(img) { width: 100%; aspect-ratio: 1; object-fit: cover; object-position: 50% 45%; }
+  figcaption { font-size: .8125rem; color: var(--oliva); margin-top: .5rem; }
+  :global(.vp-palco) { aspect-ratio: 1; width: 100%; cursor: grab; outline: none; }
+  :global(.vp-palco:focus-visible) { outline: 2px solid var(--vinho); outline-offset: 4px; }
+  :global(.vp-controles) { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .75rem; }
+  :global(.vp-controles button) { font: 600 .8125rem var(--fonte-texto); color: var(--vinho); background: transparent; border: 1px solid currentColor; border-radius: 2px; padding: .5rem .75rem; cursor: pointer; }
+  :global(.vp-dica), :global(.vp-aviso) { font-size: .8125rem; color: var(--oliva); }
+</style>
