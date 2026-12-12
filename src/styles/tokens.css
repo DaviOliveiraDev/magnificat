@@ -1,0 +1,19 @@
+/* Magnificat — tokens visuais (ajustar ao ver as peças reais) */
+:root {
+  --papel: #F3EBDB;
+  --tinta: #302820;
+  --vinho: #783E45;
+  --oliva: #555B45;
+
+  --fonte-titulo: 'Cormorant Garamond', Georgia, serif;
+  --fonte-texto: 'Instrument Sans', system-ui, sans-serif;
+
+  --espaco-1: 0.5rem;
+  --espaco-2: 1rem;
+  --espaco-3: 2rem;
+  --espaco-4: 4rem;
+  --largura-max: 72rem;
+
+  /* deslocamento decorativo do plano: 12–24 px */
+  --parallax-max: 24px;
+}
