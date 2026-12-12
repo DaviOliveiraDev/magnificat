@@ -2,9 +2,55 @@
 import Base from '../layouts/Base.astro';
 ---
 <Base>
-  <main style="padding: var(--espaco-4) var(--espaco-3); max-width: var(--largura-max); margin: 0 auto;">
-    <h1 style="font-size: clamp(3rem, 8vw, 6rem); margin: 0;">Magnificat</h1>
-    <p>Bordado, crochê e aquarela feitos à mão.</p>
-    <p><small>Ambiente pronto — aguardando a etapa 1 (escolha da peça piloto).</small></p>
+  <main class="abertura">
+    <p class="rotulo">Bordado · Crochê · Aquarela</p>
+    <h1 class="marca">
+      <img
+        src="/marca/logo-magnificat.png"
+        alt="Magnificat"
+        width="715"
+        height="850"
+        fetchpriority="high"
+      />
+    </h1>
+    <p class="frase">Feito à mão, para guardar.</p>
+    <p class="nota">Protótipo · a abertura completa chega na etapa 3.</p>
   </main>
 </Base>
+
+<style>
+  .abertura {
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--espaco-2);
+    padding: var(--espaco-3);
+    text-align: center;
+  }
+  .rotulo {
+    margin: 0;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--oliva);
+  }
+  .marca { margin: 0; }
+  .marca img {
+    height: clamp(180px, 36vh, 320px);
+    width: auto;
+  }
+  .frase {
+    margin: 0;
+    font-family: var(--fonte-titulo);
+    font-style: italic;
+    font-size: clamp(1.375rem, 2.4vw, 1.875rem);
+  }
+  .nota {
+    margin: var(--espaco-3) 0 0;
+    font-size: 0.8125rem;
+    color: var(--oliva);
+  }
+</style>

@@ -17,6 +17,27 @@ Versão 2 · decisões do grupo incorporadas · para aprovação de Clara Maria,
 
 ---
 
+## Marca
+
+**Logo recebida:** desenho à mão a tinta sobre papel de aquarela ocre, guardado em `marca/original/logo-magnificat-aquarela.jpg`. Ela tem:
+- o monograma mariano: um M atravessado por uma cruz com pontas de flor-de-lis;
+- uma coroa no alto e volutas dos dois lados;
+- uma fita com "Magnificat ✦" em letra caligráfica;
+- uma flor-de-lis embaixo.
+
+**Versão de trabalho:** `public/marca/logo-magnificat.png`, só o traço com fundo transparente, extraído da foto. A cor da tinta é a média medida no original, `#3C3B2D`. A versão serve para o protótipo. Para publicar, **vetorizar em SVG** de cor única, seguindo o traço original sem redesenhar.
+
+**Como entra no site**
+- **Abertura:** a logo completa ocupa o lugar do título "Magnificat" das seções 4 e 5. O `<h1>` contém a imagem com `alt="Magnificat"`. A altura fica entre 280 e 320 px no desktop e em cerca de 180 px no celular. A frase da home vem logo abaixo, em itálico.
+- **Barra de navegação:** só o monograma (coroa e M), com 36 px de altura, seguido de "Magnificat" em Cormorant.
+- **Favicon:** uma versão simplificada do monograma em vetor. As volutas e a fita somem abaixo de 32 px.
+- **Cor:** a logo usa sempre a própria tinta (`#3C3B2D`) sobre o papel marfim, com contraste de cerca de 10:1. Ela fica entre `--tinta` e `--oliva` e conversa com as duas.
+- **Diálogo com o percurso:** a fita da logo e o fio dourado contam a mesma história. A etiqueta `ACERVO`, onde o fio termina, pode repetir o recorte das pontas da fita.
+
+**Critério extra para a demonstração:** a logo não pode ter halo amarelo, traço serrilhado nem manchas do papel. O sombreado a lápis da fita deve continuar suave.
+
+---
+
 ## 1. O que foi avaliado
 
 Recebi **4 fotos, todas de bordado em bastidor**: 3 de uma peça e 1 de outra. Não recebi nenhuma foto de crochê ou aquarela.
