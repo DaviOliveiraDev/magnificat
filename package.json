@@ -8,6 +8,7 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
+    "build:pages": "node scripts/build-pages.mjs",
     "preview": "astro preview",
     "astro": "astro"
   },
@@ -29,6 +30,7 @@
     "@astrojs/check": "0.9.12",
     "@gltf-transform/cli": "4.5.1",
     "@types/three": "0.187.0",
+    "potrace": "2.1.8",
     "typescript": "6.0.3"
   }
 }

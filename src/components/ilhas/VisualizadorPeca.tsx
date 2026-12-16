@@ -233,6 +233,9 @@ export default function VisualizadorPeca({
             frameloop="demand"
             flat
             dpr={[1, 2]}
+            // não remedir na rolagem: getBoundingClientRect inclui transformações CSS (o mergulho
+            // escala a cena até 12×) e o buffer cresceria junto; o tamanho real só muda no resize
+            resize={{ scroll: false }}
             camera={CAMERA}
             gl={{ alpha: true, antialias: true, preserveDrawingBuffer: capturavel }}
             onCreated={(s) => { invalidar.current = s.invalidate; }}

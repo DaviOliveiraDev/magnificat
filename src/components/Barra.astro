@@ -1,17 +1,20 @@
 ---
+import { comBase } from '../utils/url';
+
 interface Props { base?: string }
 // Na home os links são âncoras; nas fichas, apontam para a home.
 const { base = '' } = Astro.props;
+const prefixo = base ? comBase(base) : '';
 const links = [
-  { href: `${base}#bordado`, id: 'bordado', texto: 'Bordado' },
-  { href: `${base}#croche`, id: 'croche', texto: 'Crochê' },
-  { href: `${base}#aquarela`, id: 'aquarela', texto: 'Aquarela' },
-  { href: `${base}#acervo`, id: 'acervo', texto: 'Acervo' },
+  { href: `${prefixo}#bordado`, id: 'bordado', texto: 'Bordado' },
+  { href: `${prefixo}#croche`, id: 'croche', texto: 'Crochê' },
+  { href: `${prefixo}#aquarela`, id: 'aquarela', texto: 'Aquarela' },
+  { href: `${prefixo}#acervo`, id: 'acervo', texto: 'Acervo' },
 ];
 ---
 <header class="barra">
-  <a class="barra-marca" href={base ? '/' : '#atelie'} aria-label="Magnificat, início">
-    <img src="/marca/monograma-96.png" alt="" width="90" height="96" />
+  <a class="barra-marca" href={base ? prefixo : '#inicio'} aria-label="Magnificat, início">
+    <img src={comBase('/marca/monograma-96.png')} alt="" width="90" height="96" />
     <span>Magnificat</span>
   </a>
   <nav aria-label="Estações do ateliê">
@@ -60,21 +63,20 @@ const links = [
   // Marca a estação visível na barra.
   const links = new Map<string, HTMLAnchorElement>();
   document.querySelectorAll<HTMLAnchorElement>('.barra nav a[data-alvo]').forEach((a) => links.set(a.dataset.alvo!, a));
-  const secoes = [...links.keys()].map((id) => document.getElementById(id)).filter(Boolean) as HTMLElement[];
-  if (secoes.length) {
+  // Cada estação marca seu link; trechos com data-marca="" (a logo) não marcam nenhum.
+  const marcadores = document.querySelectorAll<HTMLElement>('[data-marca], #croche, #aquarela, #acervo');
+  if (marcadores.length) {
     const obs = new IntersectionObserver(
       (entradas) => {
         entradas.forEach((e) => {
           if (!e.isIntersecting) return;
+          const alvo = e.target as HTMLElement;
           links.forEach((a) => a.removeAttribute('aria-current'));
-          links.get(e.target.id)?.setAttribute('aria-current', 'true');
+          links.get(alvo.dataset.marca ?? alvo.id)?.setAttribute('aria-current', 'true');
         });
       },
       { rootMargin: '-45% 0px -50% 0px' },
     );
-    secoes.forEach((s) => obs.observe(s));
-    // a abertura não tem link: ao voltar para ela, nenhuma estação fica marcada
-    const atelie = document.getElementById('atelie');
-    if (atelie) obs.observe(atelie);
+    marcadores.forEach((m) => obs.observe(m));
   }
 </script>

@@ -1,4 +1,5 @@
 import { Component, lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
+import { comBase } from '../../utils/url';
 
 /**
  * Camada 3D da abertura (o único canvas do site).
@@ -76,7 +77,7 @@ export default function AberturaPeca({ src, rotulo, idControles }: { src: string
   }, [pronto]);
 
   const falhar = () => { setAtivo(false); setPronto(false); anunciar('falhou'); };
-  const origem = params.get('glb') === 'falha' ? '/modelos/nao-existe.glb' : src;
+  const origem = params.get('glb') === 'falha' ? comBase('/modelos/nao-existe.glb') : src;
 
   return (
     <div ref={raiz} className="abertura-3d">

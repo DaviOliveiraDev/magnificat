@@ -3,6 +3,7 @@
 // a foto de referência ainda tem os nomes do casal e não pode ir para o build.
 import Base from '../layouts/Base.astro';
 import VisualizadorPeca from '../components/ilhas/VisualizadorPeca';
+import { comBase } from '../utils/url';
 
 const dev = import.meta.env.DEV;
 // Servida pelo Vite via /@fs só no desenvolvimento; não entra no build.
@@ -22,7 +23,7 @@ const referencia = dev
       <div class="comparacao">
         <figure>
           <div class="folha">
-            <VisualizadorPeca client:only="react" src="/modelos/bastidor-magnificat.glb" rotulo="Bastidor Magnificat" botaoVirar capturavel />
+            <VisualizadorPeca client:only="react" src={comBase('/modelos/bastidor-magnificat.glb')} rotulo="Bastidor Magnificat" botaoVirar capturavel />
           </div>
           <figcaption>3D · versão “Magnificat”</figcaption>
         </figure>

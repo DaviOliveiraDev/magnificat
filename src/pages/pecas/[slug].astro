@@ -3,6 +3,7 @@ import Base from '../../layouts/Base.astro';
 import Barra from '../../components/Barra.astro';
 import Rodape from '../../components/Rodape.astro';
 import { pecasPublicadas, rotuloSituacao, type Peca } from '../../data/pecas';
+import { comBase } from '../../utils/url';
 
 export function getStaticPaths() {
   return pecasPublicadas.map((peca) => ({ params: { slug: peca.slug }, props: { peca } }));
@@ -18,7 +19,7 @@ const prov = (b?: boolean) => b;
   <Barra base="/" />
   <main class="ficha">
     <nav class="trilha" aria-label="Trilha">
-      <a href="/#acervo">Acervo</a> <span aria-hidden="true">/</span> <a href={`/#${peca.tecnica}`}>{tecnicas[peca.tecnica]}</a>
+      <a href={comBase('/#acervo')}>Acervo</a> <span aria-hidden="true">/</span> <a href={comBase(`/#${peca.tecnica}`)}>{tecnicas[peca.tecnica]}</a>
     </nav>
 
     <div class="ficha-grade">
@@ -60,9 +61,9 @@ const prov = (b?: boolean) => b;
           <dt>Contato</dt><dd class="pendente">Canal a definir</dd>
         </dl>
         <p class="acoes">
-          {peca.modelo3d && <a href="/#atelie">Ver em 3D na mesa do ateliê</a>}
-          <a href={`/#${peca.tecnica}`}>Voltar à estação de {tecnicas[peca.tecnica].toLowerCase()}</a>
-          <a href="/#acervo">Voltar ao acervo</a>
+          {peca.modelo3d && <a href={comBase('/#bordado')}>Ver em 3D na estação Bordado</a>}
+          <a href={comBase(`/#${peca.tecnica}`)}>Voltar à estação de {tecnicas[peca.tecnica].toLowerCase()}</a>
+          <a href={comBase('/#acervo')}>Voltar ao acervo</a>
         </p>
       </div>
     </div>

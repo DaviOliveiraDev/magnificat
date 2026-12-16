@@ -1,48 +1,39 @@
 ---
 import Base from '../layouts/Base.astro';
-import Intro from '../components/Intro.astro';
 import Barra from '../components/Barra.astro';
-import Atelie from '../components/Atelie.astro';
+import Abertura from '../components/Abertura.astro';
+import Costura from '../components/Costura.astro';
 import Estacoes from '../components/Estacoes.astro';
 import Acervo from '../components/Acervo.astro';
 import Rodape from '../components/Rodape.astro';
+import FioCursor from '../components/FioCursor.astro';
 ---
 <Base description="Bordado, crochê e aquarela feitos à mão.">
   <Fragment slot="head">
-    <!-- Decide a introdução antes da primeira pintura (ver Intro.astro). -->
+    <!-- Decide, antes da primeira pintura, como a logo será desenhada (ver Abertura.astro). -->
     <script is:inline>
       (function () {
         var html = document.documentElement;
         // ?movimento=reduzido simula a preferência do sistema (teste da prévia)
         var reduzido = window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
           new URLSearchParams(location.search).get('movimento') === 'reduzido';
-        if (reduzido) html.classList.add('movimento-reduzido');
-        var link = location.hash && location.hash !== '#atelie' && location.hash !== '#';
+        if (reduzido) { html.classList.add('movimento-reduzido'); return; }
         var visto = false;
-        try { visto = sessionStorage.getItem('magnificat:intro') === '1'; } catch (e) {}
-        if (reduzido || link || visto) { html.dataset.intro = 'pular'; }
-        else {
-          html.dataset.intro = 'mostrar';
-          try { sessionStorage.setItem('magnificat:intro', '1'); } catch (e) {}
-          // segurança: se o script da introdução não rodar, a página não fica presa
-          setTimeout(function () {
-            if (html.dataset.intro === 'mostrar') { html.dataset.intro = 'pular'; html.dataset.revelado = '1'; }
-          }, 6000);
-        }
+        try { visto = sessionStorage.getItem('magnificat:abertura') === '1'; } catch (e) {}
+        // primeira visita na sessão: desenho completo; depois, o mesmo desenho mais rápido
+        html.dataset.abertura = visto ? 'rapida' : 'desenhar';
+        try { sessionStorage.setItem('magnificat:abertura', '1'); } catch (e) {}
       })();
     </script>
-    <link rel="preload" as="image" href="/pecas/bastidor-magnificat-frente-800.webp"
-      imagesrcset="/pecas/bastidor-magnificat-frente-800.webp 800w, /pecas/bastidor-magnificat-frente-1200.webp 1200w"
-      imagesizes="(max-width: 767px) 78vw, min(54vh, 40vw, 540px)" fetchpriority="high" />
-    <link rel="preload" as="image" href="/marca/logo-magnificat.png" />
   </Fragment>
 
-  <Intro />
   <Barra />
-  <main>
-    <Atelie />
+  <main class="pagina-costurada">
+    <Abertura />
     <Estacoes />
     <Acervo />
+    <Costura />
   </main>
   <Rodape />
+  <FioCursor />
 </Base>

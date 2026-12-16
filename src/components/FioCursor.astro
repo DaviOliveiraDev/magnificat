@@ -1,0 +1,95 @@
+---
+/**
+ * Um fio dourado que segue o cursor, como linha presa à mão.
+ * Só com mouse ou caneta (ponteiro fino) e sem movimento reduzido.
+ * Desenha apenas enquanto o cursor se move; parado, o fio se recolhe e o laço de quadros para.
+ */
+---
+<svg class="fio-cursor" aria-hidden="true" focusable="false">
+  <path class="fio-cursor-sombra" />
+  <path class="fio-cursor-linha" />
+</svg>
+
+<style>
+  .fio-cursor {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 90;
+    pointer-events: none;
+    display: none;
+    overflow: visible;
+  }
+  .fio-cursor path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .fio-cursor-linha { stroke: var(--fio); stroke-width: 1.6; }
+  .fio-cursor-sombra { stroke: rgb(60 40 20 / .18); stroke-width: 2.2; transform: translate(2px, 4px); }
+  @media (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    :global(html:not(.movimento-reduzido)) .fio-cursor { display: block; }
+  }
+</style>
+
+<script>
+  const svg = document.querySelector<SVGSVGElement>('.fio-cursor');
+  const ativo = () =>
+    matchMedia('(pointer: fine)').matches &&
+    !matchMedia('(prefers-reduced-motion: reduce)').matches &&
+    !document.documentElement.classList.contains('movimento-reduzido');
+
+  if (svg && ativo()) {
+    const linha = svg.querySelector<SVGPathElement>('.fio-cursor-linha')!;
+    const sombra = svg.querySelector<SVGPathElement>('.fio-cursor-sombra')!;
+    const N = 26;
+    const pts = Array.from({ length: N }, () => ({ x: -100, y: -100 }));
+    const alvo = { x: -100, y: -100 };
+    let quadro = 0;
+    let iniciado = false;
+
+    const desenhar = () => {
+      let d = `M${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
+      for (let i = 1; i < N - 1; i++) {
+        const mx = (pts[i].x + pts[i + 1].x) / 2;
+        const my = (pts[i].y + pts[i + 1].y) / 2;
+        d += ` Q${pts[i].x.toFixed(1)} ${pts[i].y.toFixed(1)} ${mx.toFixed(1)} ${my.toFixed(1)}`;
+      }
+      linha.setAttribute('d', d);
+      sombra.setAttribute('d', d);
+    };
+
+    const passo = () => {
+      let mov = 0;
+      // a ponta acompanha o cursor; cada ponto segue o anterior, com um leve peso para baixo
+      pts[0].x += (alvo.x - pts[0].x) * 0.42;
+      pts[0].y += (alvo.y - pts[0].y) * 0.42;
+      for (let i = 1; i < N; i++) {
+        const ax = pts[i].x;
+        const ay = pts[i].y;
+        pts[i].x += (pts[i - 1].x - pts[i].x) * 0.36;
+        pts[i].y += (pts[i - 1].y + 0.6 - pts[i].y) * 0.36;
+        mov += Math.abs(pts[i].x - ax) + Math.abs(pts[i].y - ay);
+      }
+      desenhar();
+      quadro = mov > 0.4 ? requestAnimationFrame(passo) : 0;
+    };
+
+    window.addEventListener(
+      'pointermove',
+      (e) => {
+        if (e.pointerType !== 'mouse' && e.pointerType !== 'pen') return;
+        alvo.x = e.clientX;
+        alvo.y = e.clientY;
+        if (!iniciado) {
+          pts.forEach((p) => { p.x = alvo.x; p.y = alvo.y; });
+          iniciado = true;
+        }
+        if (!quadro) quadro = requestAnimationFrame(passo);
+      },
+      { passive: true },
+    );
+    document.documentElement.addEventListener('pointerleave', () => {
+      linha.setAttribute('d', '');
+      sombra.setAttribute('d', '');
+      iniciado = false;
+    });
+  }
+</script>

@@ -1,5 +1,6 @@
 ---
 import { pecasPublicadas, rotuloSituacao, type Tecnica } from '../data/pecas';
+import { comBase } from '../utils/url';
 
 const tecnicas: { id: Tecnica; nome: string; texto: string }[] = [
   { id: 'bordado', nome: 'Bordado', texto: 'Bastidores com ícones, flores e caligrafia, em linho cru.' },
@@ -8,24 +9,28 @@ const tecnicas: { id: Tecnica; nome: string; texto: string }[] = [
 ];
 const numero = (n: number) => `Nº ${String(n).padStart(3, '0')}`;
 ---
-<section id="acervo" class="acervo" aria-labelledby="acervo-titulo">
-  <header class="acervo-cabeca">
-    <p class="rotulo">Acervo</p>
-    <h2 id="acervo-titulo">O que pode ser feito</h2>
-    <p>Peças demonstrativas do ateliê, por técnica. Itens marcados como <span class="selo-provisorio">Provisório</span> serão trocados por fotos e dados do grupo.</p>
-  </header>
+<section id="acervo" class="acervo" aria-labelledby="acervo-titulo" style={`--bg-acervo-papel: url('${comBase('/atelie/cenario/acervo-papel.webp')}');`}>
+  <div class="acervo-fundo" aria-hidden="true"></div>
+  <img class="acervo-pigmento-canto" src={comBase('/atelie/cenario/aquarela-pigmento-aberto.webp')} alt="" aria-hidden="true" width="768" height="768" loading="lazy" decoding="async" />
+
+  <div class="acervo-conteudo">
+    <header class="acervo-cabeca">
+      <p class="rotulo acervo-etiqueta">Acervo</p>
+      <h2 id="acervo-titulo">O que pode ser feito</h2>
+      <p>Peças demonstrativas do ateliê, por técnica. Itens marcados como <span class="selo-provisorio">Provisório</span> aguardam dados ou fotos definitivas do grupo.</p>
+    </header>
 
   <div class="colunas">
-    {tecnicas.map((t) => {
+    {tecnicas.map((t, coluna) => {
       const lista = pecasPublicadas.filter((p) => p.tecnica === t.id);
       return (
-        <article class="coluna" aria-labelledby={`acervo-${t.id}`}>
+        <article class="coluna" style={`--c:${coluna}`} aria-labelledby={`acervo-${t.id}`}>
           <h3 id={`acervo-${t.id}`}><a href={`#${t.id}`}>{t.nome}</a></h3>
           <p class="coluna-texto">{t.texto}</p>
           <ul>
-            {lista.map((p) => (
-              <li class="item">
-                <a class="item-link" href={`/pecas/${p.slug}/`}>
+            {lista.map((p, i) => (
+              <li class="item" style={`--i:${i}`}>
+                <a class="item-link" href={comBase(`/pecas/${p.slug}/`)}>
                   <span class="item-img">
                     <img src={p.imagem!.src} alt="" width={p.imagem!.largura} height={p.imagem!.altura} loading="lazy" decoding="async" />
                     {(p.imagem!.provisoria || p.provisoria) && <span class="selo-provisorio">Provisório</span>}
@@ -41,11 +46,63 @@ const numero = (n: number) => `Nº ${String(n).padStart(3, '0')}`;
       );
     })}
   </div>
+  </div>
 </section>
 
 <style>
-  .acervo { padding: clamp(4rem, 10vh, 7rem) clamp(20px, 4.4vw, 64px) 5rem; max-width: 1320px; margin: 0 auto; }
+  .acervo {
+    position: relative;
+    overflow: clip;
+    padding: clamp(4rem, 10vh, 7rem) clamp(20px, 4.4vw, 64px) 5rem;
+    --p-entrada: 1;
+  }
+  .acervo-conteudo {
+    position: relative;
+    z-index: 1;
+    max-width: 1320px;
+    margin: 0 auto;
+  }
+  .acervo-fundo {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    background: var(--bg-acervo-papel) center / cover no-repeat;
+    opacity: .48;
+    pointer-events: none;
+  }
+  .acervo-pigmento-canto {
+    position: absolute;
+    right: -120px;
+    top: -110px;
+    width: min(36vw, 420px);
+    height: auto;
+    aspect-ratio: 1;
+    mix-blend-mode: multiply;
+    opacity: calc(.04 + var(--p-entrada, 1) * .09);
+    transform: translate3d(calc((1 - var(--p-entrada, 1)) * -40px), calc((1 - var(--p-entrada, 1)) * 20px), 0) scale(calc(.82 - (1 - var(--p-entrada, 1)) * .12));
+    pointer-events: none;
+  }
+  .acervo-cabeca, .colunas { position: relative; z-index: 1; }
   .acervo-cabeca { max-width: 40rem; margin-bottom: 3rem; }
+  .acervo-etiqueta {
+    display: inline-flex;
+    align-items: center;
+    gap: .45rem;
+    background: #E4D3B4;
+    color: var(--tinta);
+    padding: .36rem 1.2rem .36rem .75rem;
+    clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 50%, 100% 100%, 0 100%);
+    box-shadow: 0 2px 6px rgb(48 40 32 / .12);
+  }
+  .acervo-etiqueta::before {
+    content: '';
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    border: 1.5px solid var(--fio);
+    background: var(--papel);
+  }
   .acervo-cabeca h2 { font-size: clamp(2.5rem, 5vw, 4rem); margin: .4rem 0 .8rem; }
   .colunas { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(1.5rem, 3vw, 3rem); }
   .coluna { border-top: 1px solid color-mix(in srgb, var(--tinta) 30%, transparent); padding-top: 1.25rem; }
@@ -62,4 +119,44 @@ const numero = (n: number) => `Nº ${String(n).padStart(3, '0')}`;
   .item-link:hover .item-nome, .item-link:focus-visible .item-nome { color: var(--vinho); text-decoration: underline; text-underline-offset: 4px; }
   .item-meta { font-size: .875rem; color: var(--oliva); }
   @media (max-width: 900px) { .colunas { grid-template-columns: 1fr; } .item-img img { height: 220px; } }
+  @media (max-width: 767px) { .acervo-pigmento-canto { display: none; } }
+
+  /* entrada: as fichas pousam na mesa uma a uma, como cartões dispostos à mão */
+  :global(html.acervo-anima) .item {
+    opacity: 0;
+    transform: translate3d(0, 46px, 0) rotate(calc((var(--c) - 1) * 2.5deg));
+    transition: opacity .7s ease, transform 1s cubic-bezier(.2, .8, .2, 1);
+    transition-delay: calc(var(--c) * 120ms + var(--i) * 160ms);
+  }
+  :global(html.acervo-anima) .item.pousou { opacity: 1; transform: none; }
+  :global(html.acervo-anima) .acervo-cabeca h2 {
+    clip-path: inset(0 100% 0 0);
+    transition: clip-path 1.2s cubic-bezier(.6, 0, .2, 1);
+  }
+  :global(html.acervo-anima) .acervo-cabeca.pousou h2 { clip-path: inset(0 0 0 0); }
+  @media (prefers-reduced-motion: reduce) {
+    .acervo-pigmento-canto { transform: none !important; opacity: .08; }
+  }
+  :global(html.movimento-reduzido) .acervo-pigmento-canto { transform: none !important; opacity: .08; }
 </style>
+
+<script>
+  const reduzido =
+    matchMedia('(prefers-reduced-motion: reduce)').matches ||
+    document.documentElement.classList.contains('movimento-reduzido');
+  const alvos = document.querySelectorAll<HTMLElement>('#acervo .item, #acervo .acervo-cabeca');
+  if (!reduzido && 'IntersectionObserver' in window && alvos.length) {
+    document.documentElement.classList.add('acervo-anima');
+    const obs = new IntersectionObserver(
+      (entradas) => entradas.forEach((e) => {
+        if (e.isIntersecting) { e.target.classList.add('pousou'); obs.unobserve(e.target); }
+      }),
+      { rootMargin: '0px 0px -12% 0px' },
+    );
+    alvos.forEach((a) => {
+      // o que já está acima da tela (link direto para mais abaixo) aparece sem esperar
+      if (a.getBoundingClientRect().bottom < 0) a.classList.add('pousou');
+      else obs.observe(a);
+    });
+  }
+</script>

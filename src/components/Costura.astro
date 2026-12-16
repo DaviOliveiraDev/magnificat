@@ -1,0 +1,142 @@
+---
+/**
+ * Costura da página: uma linha de pontos corridos desce pela margem e, a cada troca de seção,
+ * atravessa a página em viés, como a costura que une dois panos. A agulha vai à frente,
+ * na altura em que se lê (62% da tela), e os pontos ficam para trás, já feitos.
+ *
+ * O traçado é calculado no navegador a partir da altura real das seções. Sem JS não há costura
+ * (é decoração). Com movimento reduzido, a costura aparece inteira, sem agulha.
+ */
+---
+<svg class="costura" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="costura-aco" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#EEEBE4" /><stop offset=".45" stop-color="#8E8A82" /><stop offset="1" stop-color="#3E3B35" />
+    </linearGradient>
+    <mask id="costura-feita" maskUnits="userSpaceOnUse">
+      <path class="costura-mascara" />
+    </mask>
+  </defs>
+  <g mask="url(#costura-feita)">
+    <path class="costura-sombra" />
+    <path class="costura-linha" />
+  </g>
+  <g class="costura-agulha">
+    <path d="M-12 0 C -12 -3.6 -8 -4.2 -2 -3.2 L 74 -0.6 C 77 -0.3 77 0.3 74 0.6 L -2 3.2 C -8 4.2 -12 3.6 -12 0 Z" fill="url(#costura-aco)" stroke="#2E2B27" stroke-width=".6" />
+    <ellipse cx="-6" cy="0" rx="3.6" ry="1.2" fill="#4b463e" />
+  </g>
+</svg>
+
+<style>
+  :global(.pagina-costurada) { position: relative; }
+  .costura {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 30;
+    pointer-events: none;
+    overflow: visible;
+  }
+  .costura path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .costura-linha { stroke: var(--fio); stroke-width: 2.6; stroke-dasharray: 11 9; }
+  .costura-sombra { stroke: rgb(50 34 18 / .28); stroke-width: 2.6; stroke-dasharray: 11 9; transform: translate(1px, 2px); }
+  .costura-mascara { stroke: #fff; stroke-width: 16; }
+  .costura-agulha { filter: drop-shadow(2px 4px 2px rgb(40 24 12 / .35)); transition: opacity .3s; }
+</style>
+
+<script>
+  const svg = document.querySelector<SVGSVGElement>('.costura');
+  const main = svg?.parentElement;
+  if (svg && main) {
+    const html = document.documentElement;
+    const linha = svg.querySelector<SVGPathElement>('.costura-linha')!;
+    const sombra = svg.querySelector<SVGPathElement>('.costura-sombra')!;
+    const mascara = svg.querySelector<SVGPathElement>('.costura-mascara')!;
+    const agulha = svg.querySelector<SVGGElement>('.costura-agulha')!;
+    const reduzido = () => matchMedia('(prefers-reduced-motion: reduce)').matches || html.classList.contains('movimento-reduzido');
+
+    let total = 0;
+    let amostras: { l: number; x: number; y: number }[] = [];
+
+    // Monta o caminho: margem → viés na fronteira de cada seção → margem do outro lado → ...
+    function tracar() {
+      const W = main!.clientWidth;
+      const H = main!.scrollHeight;
+      const celular = W < 768;
+      const m = celular ? 9 : 24; // distância da borda
+      const vies = celular ? 140 : 230; // meia altura da travessia
+      const fronteiras = [...main!.querySelectorAll<HTMLElement>(':scope > section, :scope > div > section')]
+        .map((s) => s.offsetTop)
+        .filter((y) => y > 200 && y < H - 200)
+        .sort((a, b) => a - b);
+
+      let lado = 0; // 0 = esquerda, 1 = direita
+      const xDe = (l: number) => (l === 0 ? m : W - m);
+      let y = 0;
+      let d = `M${xDe(0)} 0`;
+      const ondular = (de: number, ate: number, x: number) => {
+        // descida com leve ondulação, como linha conduzida à mão
+        let s = '';
+        const passo = 420;
+        for (let yy = de + passo; yy < ate; yy += passo) {
+          const desvio = (Math.sin(yy / 310) * (celular ? 3 : 7)).toFixed(1);
+          s += ` S${(x + Number(desvio)).toFixed(1)} ${(yy - passo / 2).toFixed(0)} ${x} ${yy.toFixed(0)}`;
+        }
+        return s + ` L${x} ${ate.toFixed(0)}`;
+      };
+      for (const f of fronteiras) {
+        const x0 = xDe(lado);
+        const x1 = xDe(1 - lado);
+        d += ondular(y, f - vies, x0);
+        // viés: curva em S atravessando a página
+        d += ` C${x0} ${(f - vies * 0.35).toFixed(0)} ${x1} ${(f + vies * 0.35).toFixed(0)} ${x1} ${(f + vies).toFixed(0)}`;
+        y = f + vies;
+        lado = 1 - lado;
+      }
+      d += ondular(y, H - 40, xDe(lado));
+
+      for (const p of [linha, sombra, mascara]) p.setAttribute('d', d);
+      total = linha.getTotalLength();
+      amostras = [];
+      for (let l = 0; l <= total; l += 6) {
+        const q = linha.getPointAtLength(l);
+        amostras.push({ l, x: q.x, y: q.y });
+      }
+      mascara.style.strokeDasharray = `${total} ${total}`;
+      atualizar();
+    }
+
+    // Agulha na altura de leitura; a costura vai até ela.
+    function atualizar() {
+      if (!total) return;
+      if (reduzido()) {
+        mascara.style.strokeDashoffset = '0';
+        agulha.style.opacity = '0';
+        return;
+      }
+      const alvo = scrollY + innerHeight * 0.62 - (main!.getBoundingClientRect().top + scrollY);
+      // primeira amostra que alcança a altura-alvo (o caminho só desce)
+      let lo = 0, hi = amostras.length - 1;
+      while (lo < hi) {
+        const meio = (lo + hi) >> 1;
+        if (amostras[meio].y < alvo) lo = meio + 1; else hi = meio;
+      }
+      const a = amostras[lo];
+      const b = amostras[Math.min(amostras.length - 1, lo + 2)];
+      const c = amostras[Math.max(0, lo - 2)];
+      const ang = (Math.atan2(b.y - c.y, b.x - c.x) * 180) / Math.PI;
+      mascara.style.strokeDashoffset = String(total - a.l);
+      agulha.setAttribute('transform', `translate(${a.x.toFixed(1)} ${a.y.toFixed(1)}) rotate(${ang.toFixed(1)})`);
+      agulha.style.opacity = a.l > 4 && a.l < total - 4 ? '1' : '0';
+    }
+
+    let quadro = 0;
+    const pedir = () => { if (!quadro) quadro = requestAnimationFrame(() => { quadro = 0; atualizar(); }); };
+    window.addEventListener('scroll', pedir, { passive: true });
+    let refazer = 0;
+    new ResizeObserver(() => { clearTimeout(refazer); refazer = window.setTimeout(tracar, 120); }).observe(main);
+    tracar();
+  }
+</script>

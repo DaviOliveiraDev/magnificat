@@ -1,15 +1,16 @@
 ---
 // Rodapé da prévia: deixa claro o que ainda é provisório.
+import { comBase } from '../utils/url';
 ---
 <footer class="rodape">
-  <img src="/marca/monograma-96.png" alt="" width="90" height="96" />
+  <img src={comBase('/marca/monograma-96.png')} alt="" width="90" height="96" />
   <p class="rodape-nome">Magnificat · Clara Maria, Maria Cecilia e Laura</p>
   <details class="previa">
     <summary><span class="selo-provisorio">Prévia</span> Material provisório nesta versão</summary>
     <ul>
       <li>Abertura: imagem de reserva é um render do modelo 3D; falta a foto real da peça demonstrativa.</li>
-      <li>Crochê: ilustração gerada no lugar de uma peça do grupo.</li>
-      <li>Aquarela: digitalização da logo desenhada à mão, no lugar de uma aquarela do acervo.</li>
+      <li>Crochê: amigurumi em veludo e porta-copos buquê de rosas são fotos reais do grupo; os recortes de abertura e fechamento do buquê em <code>public/atelie/cenario/</code> são estudos cenográficos internos.</li>
+      <li>Aquarela: mancha cenográfica de pigmento (estudo interno) usada na transição; pinturas da estação e do acervo são fotos reais do ateliê.</li>
       <li>Medidas, pontos e títulos das peças: provisórios.</li>
       <li>Logo: versão extraída de foto; falta o vetor final.</li>
       <li>Canal de contato: a definir.</li>
