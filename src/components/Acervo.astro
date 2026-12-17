@@ -78,8 +78,7 @@ const numero = (n: number) => `Nº ${String(n).padStart(3, '0')}`;
     width: min(36vw, 420px);
     height: auto;
     aspect-ratio: 1;
-    mix-blend-mode: multiply;
-    opacity: calc(.04 + var(--p-entrada, 1) * .09);
+    opacity: calc(.06 + var(--p-entrada, 1) * .1);
     transform: translate3d(calc((1 - var(--p-entrada, 1)) * -40px), calc((1 - var(--p-entrada, 1)) * 20px), 0) scale(calc(.82 - (1 - var(--p-entrada, 1)) * .12));
     pointer-events: none;
   }

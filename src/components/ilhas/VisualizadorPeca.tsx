@@ -20,7 +20,7 @@ export const CAMERA = { fov: 30, position: [0, 0, 4.1] as [number, number, numbe
 function Modelo({
   src, alvo, raio, invertido, aoPrimeiroQuadro,
 }: {
-  src: string; alvo: React.MutableRefObject<Alvo>; raio: number; invertido: boolean; aoPrimeiroQuadro?: () => void;
+  src: string; alvo: React.RefObject<Alvo>; raio: number; invertido: boolean; aoPrimeiroQuadro?: () => void;
 }) {
   // Sem Draco (evita buscar o decodificador numa CDN); Meshopt vem embutido.
   const { scene } = useGLTF(src, false, true);
@@ -232,12 +232,12 @@ export default function VisualizadorPeca({
           <Canvas
             frameloop="demand"
             flat
-            dpr={[1, 2]}
+            dpr={[1, 1.5]}
             // não remedir na rolagem: getBoundingClientRect inclui transformações CSS (o mergulho
             // escala a cena até 12×) e o buffer cresceria junto; o tamanho real só muda no resize
             resize={{ scroll: false }}
             camera={CAMERA}
-            gl={{ alpha: true, antialias: true, preserveDrawingBuffer: capturavel }}
+            gl={{ alpha: true, antialias: true, stencil: false, preserveDrawingBuffer: capturavel }}
             onCreated={(s) => { invalidar.current = s.invalidate; }}
           >
             <ambientLight intensity={0.9} />

@@ -63,12 +63,37 @@ export default function AberturaPeca({ src, rotulo, idControles }: { src: string
     const economia = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
     if (!webgl() || economia) { anunciar('indisponivel'); return; }
     anunciar('carregando');
-    setAtivo(true);
+    if (atraso > 0 || window.scrollY > 30) {
+      setAtivo(true);
+      return;
+    }
+
+    let ativado = false;
+    const ativar = () => {
+      if (ativado) return;
+      ativado = true;
+      setAtivo(true);
+      window.removeEventListener('scroll', aoRolar);
+      if (ociosoId && 'cancelIdleCallback' in window) window.cancelIdleCallback(ociosoId);
+      if (timerId) window.clearTimeout(timerId);
+    };
+    const aoRolar = () => { if (window.scrollY > 30) ativar(); };
+    window.addEventListener('scroll', aoRolar, { passive: true });
+    const ociosoId = 'requestIdleCallback' in window
+      ? window.requestIdleCallback(ativar, { timeout: 1200 })
+      : 0;
+    const timerId = ociosoId ? 0 : window.setTimeout(ativar, 900);
 
     const aoRevelar = () => setRevelado(true);
     if (document.documentElement.dataset.revelado) setRevelado(true);
     window.addEventListener('magnificat:revelado', aoRevelar);
-    return () => window.removeEventListener('magnificat:revelado', aoRevelar);
+    return () => {
+      ativado = true;
+      window.removeEventListener('scroll', aoRolar);
+      if (ociosoId && 'cancelIdleCallback' in window) window.cancelIdleCallback(ociosoId);
+      if (timerId) window.clearTimeout(timerId);
+      window.removeEventListener('magnificat:revelado', aoRevelar);
+    };
   }, [idControles]);
 
   useEffect(() => {

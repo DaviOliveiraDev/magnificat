@@ -1,142 +1,245 @@
 ---
 /**
- * Costura da página: uma linha de pontos corridos desce pela margem e, a cada troca de seção,
- * atravessa a página em viés, como a costura que une dois panos. A agulha vai à frente,
- * na altura em que se lê (62% da tela), e os pontos ficam para trás, já feitos.
- *
- * O traçado é calculado no navegador a partir da altura real das seções. Sem JS não há costura
- * (é decoração). Com movimento reduzido, a costura aparece inteira, sem agulha.
+ * Costura da página: pontos corridos pela margem e viés na troca de seção,
+ * desenhados em canvas leve restrito à janela visível (sem máscara SVG gigante).
  */
 ---
-<svg class="costura" aria-hidden="true" focusable="false">
-  <defs>
-    <linearGradient id="costura-aco" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#EEEBE4" /><stop offset=".45" stop-color="#8E8A82" /><stop offset="1" stop-color="#3E3B35" />
-    </linearGradient>
-    <mask id="costura-feita" maskUnits="userSpaceOnUse">
-      <path class="costura-mascara" />
-    </mask>
-  </defs>
-  <g mask="url(#costura-feita)">
-    <path class="costura-sombra" />
-    <path class="costura-linha" />
-  </g>
-  <g class="costura-agulha">
-    <path d="M-12 0 C -12 -3.6 -8 -4.2 -2 -3.2 L 74 -0.6 C 77 -0.3 77 0.3 74 0.6 L -2 3.2 C -8 4.2 -12 3.6 -12 0 Z" fill="url(#costura-aco)" stroke="#2E2B27" stroke-width=".6" />
-    <ellipse cx="-6" cy="0" rx="3.6" ry="1.2" fill="#4b463e" />
-  </g>
-</svg>
+<canvas class="costura" aria-hidden="true"></canvas>
 
 <style>
   :global(.pagina-costurada) { position: relative; }
   .costura {
-    position: absolute;
-    left: 0;
-    top: 0;
+    position: fixed;
+    inset: 0;
     width: 100%;
     height: 100%;
     z-index: 30;
     pointer-events: none;
-    overflow: visible;
   }
-  .costura path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
-  .costura-linha { stroke: var(--fio); stroke-width: 2.6; stroke-dasharray: 11 9; }
-  .costura-sombra { stroke: rgb(50 34 18 / .28); stroke-width: 2.6; stroke-dasharray: 11 9; transform: translate(1px, 2px); }
-  .costura-mascara { stroke: #fff; stroke-width: 16; }
-  .costura-agulha { filter: drop-shadow(2px 4px 2px rgb(40 24 12 / .35)); transition: opacity .3s; }
 </style>
 
 <script>
-  const svg = document.querySelector<SVGSVGElement>('.costura');
-  const main = svg?.parentElement;
-  if (svg && main) {
+  const canvas = document.querySelector<HTMLCanvasElement>('.costura');
+  const main = canvas?.parentElement;
+  if (canvas && main) {
+    const ctx = canvas.getContext('2d');
     const html = document.documentElement;
-    const linha = svg.querySelector<SVGPathElement>('.costura-linha')!;
-    const sombra = svg.querySelector<SVGPathElement>('.costura-sombra')!;
-    const mascara = svg.querySelector<SVGPathElement>('.costura-mascara')!;
-    const agulha = svg.querySelector<SVGGElement>('.costura-agulha')!;
-    const reduzido = () => matchMedia('(prefers-reduced-motion: reduce)').matches || html.classList.contains('movimento-reduzido');
+    const mqReduzido = matchMedia('(prefers-reduced-motion: reduce)');
+    const reduzido = () => mqReduzido.matches || html.classList.contains('movimento-reduzido');
 
-    let total = 0;
-    let amostras: { l: number; x: number; y: number }[] = [];
+    type Ponto = { x: number; y: number; l: number };
+    let amostras: Ponto[] = [];
+    let totalLen = 0;
+    let mainLeft = 0;
+    let mainTop = 0;
+    let vw = 0;
+    let vh = 0;
+    let dpr = 1;
+    let corFio = '#B68D4C';
+    let lastScrollY = -1;
 
-    // Monta o caminho: margem → viés na fronteira de cada seção → margem do outro lado → ...
     function tracar() {
+      if (!ctx) return;
+      const rect = main!.getBoundingClientRect();
+      mainLeft = rect.left;
+      mainTop = rect.top + scrollY;
       const W = main!.clientWidth;
       const H = main!.scrollHeight;
+      vw = window.innerWidth;
+      vh = window.innerHeight;
+      dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      canvas!.width = Math.max(1, Math.round(vw * dpr));
+      canvas!.height = Math.max(1, Math.round(vh * dpr));
+      corFio = getComputedStyle(html).getPropertyValue('--fio').trim() || '#B68D4C';
+
       const celular = W < 768;
-      const m = celular ? 9 : 24; // distância da borda
-      const vies = celular ? 140 : 230; // meia altura da travessia
+      const m = celular ? 9 : 24;
+      const amp = celular ? 2.5 : 5;
+      const vies = celular ? 140 : 230;
       const fronteiras = [...main!.querySelectorAll<HTMLElement>(':scope > section, :scope > div > section')]
         .map((s) => s.offsetTop)
         .filter((y) => y > 200 && y < H - 200)
         .sort((a, b) => a - b);
 
-      let lado = 0; // 0 = esquerda, 1 = direita
+      const pts: Ponto[] = [];
+      let acc = 0;
+      const empurrar = (lx: number, ly: number) => {
+        const x = mainLeft + lx;
+        const y = mainTop + ly;
+        if (pts.length) {
+          const prev = pts[pts.length - 1];
+          acc += Math.hypot(x - prev.x, y - prev.y);
+        }
+        pts.push({ x, y, l: acc });
+      };
+
+      const ondular = (de: number, ate: number, xBase: number) => {
+        if (ate <= de) return;
+        const step = 16;
+        for (let yy = de; yy < ate; yy += step) {
+          empurrar(xBase + Math.sin(yy / 210) * amp, yy);
+        }
+        empurrar(xBase + Math.sin(ate / 210) * amp, ate);
+      };
+
+      let lado = 0;
       const xDe = (l: number) => (l === 0 ? m : W - m);
       let y = 0;
-      let d = `M${xDe(0)} 0`;
-      const ondular = (de: number, ate: number, x: number) => {
-        // descida com leve ondulação, como linha conduzida à mão
-        let s = '';
-        const passo = 420;
-        for (let yy = de + passo; yy < ate; yy += passo) {
-          const desvio = (Math.sin(yy / 310) * (celular ? 3 : 7)).toFixed(1);
-          s += ` S${(x + Number(desvio)).toFixed(1)} ${(yy - passo / 2).toFixed(0)} ${x} ${yy.toFixed(0)}`;
-        }
-        return s + ` L${x} ${ate.toFixed(0)}`;
-      };
       for (const f of fronteiras) {
         const x0 = xDe(lado);
         const x1 = xDe(1 - lado);
-        d += ondular(y, f - vies, x0);
-        // viés: curva em S atravessando a página
-        d += ` C${x0} ${(f - vies * 0.35).toFixed(0)} ${x1} ${(f + vies * 0.35).toFixed(0)} ${x1} ${(f + vies).toFixed(0)}`;
+        ondular(y, f - vies, x0);
+        const y0 = f - vies;
+        const y1 = f - vies * 0.35;
+        const y2 = f + vies * 0.35;
+        const y3 = f + vies;
+        const steps = 26;
+        for (let i = 1; i <= steps; i++) {
+          const t = i / steps;
+          const mt = 1 - t;
+          const bx = mt * mt * mt * x0 + 3 * mt * mt * t * x0 + 3 * mt * t * t * x1 + t * t * t * x1;
+          const by = mt * mt * mt * y0 + 3 * mt * mt * t * y1 + 3 * mt * t * t * y2 + t * t * t * y3;
+          empurrar(bx, by);
+        }
         y = f + vies;
         lado = 1 - lado;
       }
-      d += ondular(y, H - 40, xDe(lado));
+      ondular(y, H - 40, xDe(lado));
 
-      for (const p of [linha, sombra, mascara]) p.setAttribute('d', d);
-      total = linha.getTotalLength();
-      amostras = [];
-      for (let l = 0; l <= total; l += 6) {
-        const q = linha.getPointAtLength(l);
-        amostras.push({ l, x: q.x, y: q.y });
-      }
-      mascara.style.strokeDasharray = `${total} ${total}`;
-      atualizar();
+      amostras = pts;
+      totalLen = acc;
+      lastScrollY = -1;
+      atualizar(true);
     }
 
-    // Agulha na altura de leitura; a costura vai até ela.
-    function atualizar() {
-      if (!total) return;
-      if (reduzido()) {
-        mascara.style.strokeDashoffset = '0';
-        agulha.style.opacity = '0';
-        return;
-      }
-      const alvo = scrollY + innerHeight * 0.62 - (main!.getBoundingClientRect().top + scrollY);
-      // primeira amostra que alcança a altura-alvo (o caminho só desce)
-      let lo = 0, hi = amostras.length - 1;
+    function buscarPorY(alvoY: number): number {
+      let lo = 0;
+      let hi = amostras.length - 1;
       while (lo < hi) {
         const meio = (lo + hi) >> 1;
-        if (amostras[meio].y < alvo) lo = meio + 1; else hi = meio;
+        if (amostras[meio].y < alvoY) lo = meio + 1;
+        else hi = meio;
       }
-      const a = amostras[lo];
-      const b = amostras[Math.min(amostras.length - 1, lo + 2)];
-      const c = amostras[Math.max(0, lo - 2)];
-      const ang = (Math.atan2(b.y - c.y, b.x - c.x) * 180) / Math.PI;
-      mascara.style.strokeDashoffset = String(total - a.l);
-      agulha.setAttribute('transform', `translate(${a.x.toFixed(1)} ${a.y.toFixed(1)}) rotate(${ang.toFixed(1)})`);
-      agulha.style.opacity = a.l > 4 && a.l < total - 4 ? '1' : '0';
+      return lo;
+    }
+
+    function desenharAgulha(x: number, y: number, ang: number) {
+      if (!ctx) return;
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(ang);
+
+      // Sombra plana leve (sem filter: drop-shadow)
+      ctx.save();
+      ctx.translate(2, 4);
+      ctx.beginPath();
+      ctx.moveTo(-12, 0);
+      ctx.bezierCurveTo(-12, -3.6, -8, -4.2, -2, -3.2);
+      ctx.lineTo(74, -0.6);
+      ctx.bezierCurveTo(77, -0.3, 77, 0.3, 74, 0.6);
+      ctx.lineTo(-2, 3.2);
+      ctx.bezierCurveTo(-8, 4.2, -12, 3.6, -12, 0);
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(40, 24, 12, 0.25)';
+      ctx.fill();
+      ctx.restore();
+
+      const grad = ctx.createLinearGradient(0, -4, 0, 4);
+      grad.addColorStop(0, '#EEEBE4');
+      grad.addColorStop(0.45, '#8E8A82');
+      grad.addColorStop(1, '#3E3B35');
+
+      ctx.beginPath();
+      ctx.moveTo(-12, 0);
+      ctx.bezierCurveTo(-12, -3.6, -8, -4.2, -2, -3.2);
+      ctx.lineTo(74, -0.6);
+      ctx.bezierCurveTo(77, -0.3, 77, 0.3, 74, 0.6);
+      ctx.lineTo(-2, 3.2);
+      ctx.bezierCurveTo(-8, 4.2, -12, 3.6, -12, 0);
+      ctx.closePath();
+      ctx.fillStyle = grad;
+      ctx.fill();
+      ctx.lineWidth = 0.6;
+      ctx.strokeStyle = '#2E2B27';
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.ellipse(-6, 0, 3.6, 1.2, 0, 0, Math.PI * 2);
+      ctx.fillStyle = '#4B463E';
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function atualizar(forcar = false) {
+      if (!ctx || amostras.length < 2) return;
+      const sy = window.scrollY;
+      if (!forcar && sy === lastScrollY) return;
+      lastScrollY = sy;
+
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, vw, vh);
+
+      const isReduzido = reduzido();
+      const idxFim = isReduzido
+        ? amostras.length - 1
+        : buscarPorY(sy + vh * 0.62);
+
+      const yMin = sy - 60;
+      const yMax = sy + vh + 60;
+      const iStart = Math.max(0, buscarPorY(yMin) - 1);
+      const iStop = Math.min(idxFim, buscarPorY(yMax) + 1);
+
+      if (iStop > iStart) {
+        const dashOffset = amostras[iStart].l % 20;
+
+        ctx.save();
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.lineWidth = 2.6;
+        ctx.setLineDash([11, 9]);
+        ctx.lineDashOffset = dashOffset;
+
+        // Sombra suave dos pontos
+        ctx.beginPath();
+        ctx.moveTo(amostras[iStart].x + 1, amostras[iStart].y - sy + 2);
+        for (let i = iStart + 1; i <= iStop; i++) {
+          ctx.lineTo(amostras[i].x + 1, amostras[i].y - sy + 2);
+        }
+        ctx.strokeStyle = 'rgba(50, 34, 18, 0.24)';
+        ctx.stroke();
+
+        // Fio dourado
+        ctx.beginPath();
+        ctx.moveTo(amostras[iStart].x, amostras[iStart].y - sy);
+        for (let i = iStart + 1; i <= iStop; i++) {
+          ctx.lineTo(amostras[i].x, amostras[i].y - sy);
+        }
+        ctx.strokeStyle = corFio;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      if (!isReduzido) {
+        const a = amostras[idxFim];
+        if (a.l > 4 && a.l < totalLen - 4 && a.y >= sy - 80 && a.y <= sy + vh + 80) {
+          const b = amostras[Math.min(amostras.length - 1, idxFim + 2)];
+          const c = amostras[Math.max(0, idxFim - 2)];
+          const ang = Math.atan2(b.y - c.y, b.x - c.x);
+          desenharAgulha(a.x, a.y - sy, ang);
+        }
+      }
     }
 
     let quadro = 0;
-    const pedir = () => { if (!quadro) quadro = requestAnimationFrame(() => { quadro = 0; atualizar(); }); };
+    const pedir = () => {
+      if (!quadro) quadro = requestAnimationFrame(() => { quadro = 0; atualizar(); });
+    };
     window.addEventListener('scroll', pedir, { passive: true });
     let refazer = 0;
-    new ResizeObserver(() => { clearTimeout(refazer); refazer = window.setTimeout(tracar, 120); }).observe(main);
+    const reagendar = () => { clearTimeout(refazer); refazer = window.setTimeout(tracar, 120); };
+    window.addEventListener('resize', reagendar, { passive: true });
+    new ResizeObserver(reagendar).observe(main);
+    mqReduzido.addEventListener('change', () => atualizar(true));
     tracar();
   }
 </script>
